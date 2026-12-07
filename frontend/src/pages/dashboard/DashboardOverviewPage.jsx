@@ -1,11 +1,28 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import useAuth from '../../hooks/useAuth';
+import { fetchMyOfferedSkills, fetchMyWantedSkills } from '../../services/skillService';
 import Button from '../../components/ui/Button';
 import StatusLabel from '../../components/ui/StatusLabel';
 
 export default function DashboardOverviewPage() {
   const { user } = useAuth();
   const profile = user?.profile;
+  const [skillCounts, setSkillCounts] = useState({ offered: 0, wanted: 0, loaded: false });
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([fetchMyOfferedSkills(), fetchMyWantedSkills()])
+      .then(([offered, wanted]) => {
+        if (active) setSkillCounts({ offered: offered.length, wanted: wanted.length, loaded: true });
+      })
+      .catch(() => {
+        if (active) setSkillCounts((prev) => ({ ...prev, loaded: true }));
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const locationText = profile?.city
     ? [profile.locality?.name, profile.city.name, profile.city.state].filter(Boolean).join(', ')
@@ -51,6 +68,19 @@ export default function DashboardOverviewPage() {
           <div className="grid gap-2 px-4 py-3 sm:grid-cols-3">
             <dt className="text-muted">Location</dt>
             <dd className="sm:col-span-2">{locationText}</dd>
+          </div>
+          <div className="grid gap-2 px-4 py-3 sm:grid-cols-3">
+            <dt className="text-muted">Skills I can teach</dt>
+            <dd className="sm:col-span-2">
+              {skillCounts.loaded ? skillCounts.offered : '—'}{' '}
+              <Link to="/dashboard/skills" className="ml-2 text-xs font-medium">
+                Manage skills
+              </Link>
+            </dd>
+          </div>
+          <div className="grid gap-2 px-4 py-3 sm:grid-cols-3">
+            <dt className="text-muted">Skills I want to learn</dt>
+            <dd className="sm:col-span-2">{skillCounts.loaded ? skillCounts.wanted : '—'}</dd>
           </div>
           <div className="grid gap-2 px-4 py-3 sm:grid-cols-3">
             <dt className="text-muted">Profile completeness</dt>

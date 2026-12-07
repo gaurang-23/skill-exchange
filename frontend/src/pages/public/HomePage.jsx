@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Search } from 'lucide-react';
 import Button from '../../components/ui/Button';
+import SkillListItem from '../../components/skills/SkillListItem';
+import { fetchCategories } from '../../services/categoryService';
+import { fetchSkills } from '../../services/skillService';
 import { APP_NAME } from '../../utils/constants';
 
 // Static explanation of the exchange flow (content, not data)
@@ -26,7 +29,25 @@ const STEPS = [
 
 export default function HomePage() {
   const [query, setQuery] = useState('');
+  const [categories, setCategories] = useState([]);
+  const [featuredSkills, setFeaturedSkills] = useState([]);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([fetchCategories(), fetchSkills({ limit: 4, sort: 'newest' })])
+      .then(([cats, skillsRes]) => {
+        if (!active) return;
+        setCategories(cats.slice(0, 10));
+        setFeaturedSkills(skillsRes.skills || []);
+      })
+      .catch(() => {
+        // Keep the landing page usable if the backend is offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleSearch = (event) => {
     event.preventDefault();
@@ -94,11 +115,61 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/*
-        Featured skills, popular categories and members near the selected city
-        are added in Phases 3-4, once the skills and location APIs exist.
-        They will be loaded from MySQL, never hardcoded here.
-      */}
+      {/* Popular categories from MySQL */}
+      {categories.length > 0 && (
+        <section className="border-b border-line bg-surface">
+          <div className="container-page py-12">
+            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+              <div>
+                <h2 className="font-display text-2xl font-bold">Popular categories</h2>
+                <p className="mt-1 text-sm text-muted">Explore what members are teaching across the platform.</p>
+              </div>
+              <Link to="/skills" className="inline-flex items-center gap-1 text-sm font-medium no-underline">
+                Browse all skills <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+
+            <ul className="mt-6 grid divide-y divide-line border-y border-line sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-5">
+              {categories.map((cat) => (
+                <li key={cat.id} className="border-line sm:border-b sm:border-r sm:last:border-r-0">
+                  <Link
+                    to={`/skills?category=${encodeURIComponent(cat.slug)}`}
+                    className="block px-4 py-3.5 text-fg no-underline transition-colors hover:bg-surface-muted"
+                  >
+                    <p className="font-medium">{cat.name}</p>
+                    <p className="mt-0.5 text-xs text-muted">
+                      {cat.activeListingCount} {cat.activeListingCount === 1 ? 'listing' : 'listings'}
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* Recent / featured skills from MySQL */}
+      {featuredSkills.length > 0 && (
+        <section className="border-b border-line">
+          <div className="container-page py-12">
+            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+              <div>
+                <h2 className="font-display text-2xl font-bold">Recently listed skills</h2>
+                <p className="mt-1 text-sm text-muted">Fresh skills shared by community members.</p>
+              </div>
+              <Link to="/skills" className="inline-flex items-center gap-1 text-sm font-medium no-underline">
+                View all listings <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+
+            <div className="mt-4 divide-y divide-line border-t border-line">
+              {featuredSkills.map((skill) => (
+                <SkillListItem key={skill.id} skill={skill} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* How it works */}
       <section className="border-b border-line bg-surface">

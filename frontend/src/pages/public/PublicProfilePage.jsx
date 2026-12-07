@@ -1,15 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { MapPin } from 'lucide-react';
+import { MapPin, Star } from 'lucide-react';
 import { fetchPublicProfile } from '../../services/profileService';
 import { getErrorMessage } from '../../services/api';
 import Spinner from '../../components/ui/Spinner';
 import Alert from '../../components/ui/Alert';
 import Button from '../../components/ui/Button';
-import { AVAILABILITY_SLOT_OPTIONS, TEACHING_FORMAT_OPTIONS } from '../../utils/constants';
-
-const FORMAT_LABELS = Object.fromEntries(TEACHING_FORMAT_OPTIONS.map((o) => [o.value, o.label]));
-const SLOT_LABELS = Object.fromEntries(AVAILABILITY_SLOT_OPTIONS.map((o) => [o.value, o.label]));
+import { FORMAT_LABELS, LEVEL_LABELS, SLOT_LABELS } from '../../utils/constants';
 
 export default function PublicProfilePage() {
   const { userId } = useParams();
@@ -87,10 +84,21 @@ export default function PublicProfilePage() {
           <div>
             <h1 className="font-display text-3xl font-bold">{member.name}</h1>
             {profile.headline && <p className="mt-1 text-base text-muted">{profile.headline}</p>}
-            <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-muted">
-              <MapPin className="h-4 w-4" aria-hidden="true" />
-              <span>{locationText}</span>
-            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="h-4 w-4" aria-hidden="true" />
+                <span>{locationText}</span>
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Star className="h-4 w-4 text-coral" aria-hidden="true" />
+                <span>
+                  {member.averageRating
+                    ? `${member.averageRating} (${member.reviewCount} reviews)`
+                    : 'No reviews yet'}
+                </span>
+              </span>
+              <span>{member.completedExchanges || 0} completed exchanges</span>
+            </div>
           </div>
         </header>
 
@@ -133,9 +141,59 @@ export default function PublicProfilePage() {
           </dl>
         </section>
 
+        {/* Skills offered */}
+        <section>
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">
+            Skills offered ({member.offeredSkills?.length || 0})
+          </h2>
+          {member.offeredSkills && member.offeredSkills.length > 0 ? (
+            <ul className="mt-3 divide-y divide-line border-y border-line bg-surface">
+              {member.offeredSkills.map((skill) => (
+                <li key={skill.id} className="flex flex-col justify-between gap-3 px-4 py-4 sm:flex-row sm:items-center">
+                  <div>
+                    <Link to={`/skills/${skill.id}`} className="font-semibold text-fg no-underline hover:text-accent">
+                      {skill.title}
+                    </Link>
+                    <p className="mt-0.5 text-xs text-muted">
+                      {skill.category?.name} · {LEVEL_LABELS[skill.experienceLevel] || skill.experienceLevel} ·{' '}
+                      {FORMAT_LABELS[skill.teachingFormat] || skill.teachingFormat} · {skill.language}
+                    </p>
+                  </div>
+                  <Button as={Link} to={`/skills/${skill.id}`} variant="secondary" size="sm">
+                    View skill
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-sm text-muted">No skills offered yet.</p>
+          )}
+        </section>
+
+        {/* Skills wanted */}
+        <section>
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">
+            Skills wanted ({member.wantedSkills?.length || 0})
+          </h2>
+          {member.wantedSkills && member.wantedSkills.length > 0 ? (
+            <ul className="mt-3 divide-y divide-line border-y border-line bg-surface">
+              {member.wantedSkills.map((item) => (
+                <li key={item.id} className="px-4 py-3 text-sm">
+                  <p className="font-medium text-fg">{item.title}</p>
+                  <p className="text-xs text-muted">
+                    {item.category?.name} · Prefers {FORMAT_LABELS[item.preferredFormat] || item.preferredFormat}
+                    {item.notes ? ` — ${item.notes}` : ''}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-sm text-muted">No wanted skills listed yet.</p>
+          )}
+        </section>
+
         <p className="border-t border-line pt-6 text-sm text-muted">
-          Offered skills, wanted skills, reviews, and the Request Exchange button will appear here once Phases 3, 5,
-          and 7 are completed.
+          Reviews and direct exchange requests will appear here once Phases 5 and 7 are completed.
         </p>
       </div>
     </div>

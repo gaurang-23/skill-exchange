@@ -21,3 +21,21 @@ export const AVAILABILITY_SLOT_OPTIONS = [
 ];
 
 export const COMMON_LANGUAGES = ['Marathi', 'Hindi', 'English', 'Gujarati', 'Urdu', 'Tamil', 'Telugu', 'Kannada'];
+
+export const EXPERIENCE_LEVEL_OPTIONS = [
+  { value: 'BEGINNER', label: 'Beginner' },
+  { value: 'INTERMEDIATE', label: 'Intermediate' },
+  { value: 'ADVANCED', label: 'Advanced' },
+  { value: 'EXPERT', label: 'Expert' },
+];
+
+export const SKILL_SORT_OPTIONS = [
+  { value: 'newest', label: 'Newest first' },
+  { value: 'rating_desc', label: 'Highest rated teacher' },
+  { value: 'title_asc', label: 'Title (A–Z)' },
+  { value: 'oldest', label: 'Oldest first' },
+];
+
+export const FORMAT_LABELS = Object.fromEntries(TEACHING_FORMAT_OPTIONS.map((o) => [o.value, o.label]));
+export const LEVEL_LABELS = Object.fromEntries(EXPERIENCE_LEVEL_OPTIONS.map((o) => [o.value, o.label]));
+export const SLOT_LABELS = Object.fromEntries(AVAILABILITY_SLOT_OPTIONS.map((o) => [o.value, o.label]));

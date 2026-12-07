@@ -162,8 +162,8 @@ Results are sorted by score. This is described as rule-based matching, not AI.
 
 ## 10. Image storage
 
-- Phase 1: no images yet. `avatar_url`, `avatar_file_id`, `image_url` and `image_file_id` columns are ready.
-- Decision deferred to Phase 3: if uploads are needed, Multer receives the file on the backend and uploads it to ImageKit using backend-only credentials; the URL and file id are stored in MySQL so images can be replaced and deleted. Seed data may use static image URLs.
+- Profile avatars and skill listing images currently support optional `http`/`https` URLs stored in MySQL (`avatar_url`, `image_url`), with `avatar_file_id` and `image_file_id` columns already in place if ImageKit uploads are added later.
+- External ImageKit credentials were intentionally not required in Phase 3 so the project runs completely locally without third-party API keys.
 
 ## 11. UI design system
 

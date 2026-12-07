@@ -4,7 +4,7 @@ Skill Exchange Platform is a peer-to-peer web application where people teach ski
 
 The default browsing location is **Wardha, Maharashtra, India**, and the platform covers 12 cities across Maharashtra.
 
-> **Status:** Phases 1 and 2 (setup, authentication, roles, and profiles) are complete. Remaining features are built phase by phase. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the exact status.
+> **Status:** Phases 1–3 (setup, authentication, profiles, skills, and categories) are complete. Remaining features are built phase by phase. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the exact status.
 
 ---
 
@@ -183,8 +183,20 @@ Paginated lists also return `pagination: { total, page, limit, totalPages }`.
 | PUT | `/profiles/me` | User | Update own profile | Done |
 | GET | `/profiles/:userId` | Public | Fetch public member profile | Done |
 | GET | `/locations/cities` | Public | List Maharashtra cities and localities | Done |
+| GET | `/categories` | Public | List active skill categories with listing counts | Done |
+| GET | `/skills` | Public | Search, filter, sort, and paginate skill listings | Done |
+| GET | `/skills/:id` | Public | Fetch full details for a single skill listing | Done |
+| GET | `/skills/me/offered` | User | List own offered skills | Done |
+| POST | `/skills` | User | Create an offered skill listing | Done |
+| PUT | `/skills/:id` | User (owner) | Update own offered skill listing | Done |
+| PATCH | `/skills/:id/status` | User (owner) | Activate or deactivate own offered skill | Done |
+| DELETE | `/skills/:id` | User (owner) | Delete own skill (or deactivate if linked to exchanges) | Done |
+| GET | `/skills/me/wanted` | User | List own wanted skills | Done |
+| POST | `/skills/wanted` | User | Add a wanted skill | Done |
+| PUT | `/skills/wanted/:id` | User (owner) | Update a wanted skill | Done |
+| DELETE | `/skills/wanted/:id` | User (owner) | Remove a wanted skill | Done |
 
-Endpoints for `/skills`, `/categories`, `/exchanges`, `/sessions`, `/messages`, `/reviews`, `/notifications`, `/reports` and `/admin` are added in later phases.
+Endpoints for `/exchanges`, `/sessions`, `/messages`, `/reviews`, `/notifications`, `/reports` and `/admin` are added in later phases.
 
 ## Screenshots
 

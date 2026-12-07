@@ -1,6 +1,17 @@
-const { User, UserProfile, City, Locality } = require('../models');
+const { Op } = require('sequelize');
+const {
+  User,
+  UserProfile,
+  City,
+  Locality,
+  SkillListing,
+  WantedSkill,
+  SkillCategory,
+  ExchangeRequest,
+} = require('../models');
 const ApiError = require('../utils/ApiError');
 const { PROFILE_INCLUDE } = require('./authService');
+const { getRatingMapForUsers } = require('./skillService');
 
 // Loads the logged-in user's account and profile (creates an empty profile if missing)
 const getMyProfile = async (userId) => {
@@ -96,14 +107,49 @@ const getPublicProfile = async (userId) => {
   const user = await User.findOne({
     where: { id: userId, status: 'ACTIVE' },
     attributes: ['id', 'name', 'createdAt'],
-    include: PROFILE_INCLUDE,
+    include: [
+      ...PROFILE_INCLUDE,
+      {
+        model: SkillListing,
+        as: 'offeredSkills',
+        where: { status: 'ACTIVE' },
+        required: false,
+        include: [
+          { model: SkillCategory, as: 'category', attributes: ['id', 'name', 'slug'] },
+          { model: City, as: 'city', attributes: ['id', 'name', 'slug'] },
+          { model: Locality, as: 'locality', attributes: ['id', 'name'] },
+        ],
+      },
+      {
+        model: WantedSkill,
+        as: 'wantedSkills',
+        where: { isActive: true },
+        required: false,
+        include: [{ model: SkillCategory, as: 'category', attributes: ['id', 'name', 'slug'] }],
+      },
+    ],
   });
 
   if (!user) {
     throw ApiError.notFound('Member profile not found');
   }
 
-  return user;
+  const [ratingMap, completedExchanges] = await Promise.all([
+    getRatingMapForUsers([user.id]),
+    ExchangeRequest.count({
+      where: {
+        status: 'COMPLETED',
+        [Op.or]: [{ senderId: user.id }, { receiverId: user.id }],
+      },
+    }),
+  ]);
+
+  const plain = user.toJSON();
+  plain.averageRating = ratingMap[user.id]?.averageRating ?? null;
+  plain.reviewCount = ratingMap[user.id]?.reviewCount ?? 0;
+  plain.completedExchanges = completedExchanges;
+
+  return plain;
 };
 
 module.exports = { getMyProfile, updateMyProfile, getPublicProfile };

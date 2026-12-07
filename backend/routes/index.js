@@ -3,15 +3,19 @@ const healthRoutes = require('./healthRoutes');
 const authRoutes = require('./authRoutes');
 const profileRoutes = require('./profileRoutes');
 const locationRoutes = require('./locationRoutes');
+const categoryRoutes = require('./categoryRoutes');
+const skillRoutes = require('./skillRoutes');
 
 const router = express.Router();
 
 // Feature routers mounted under /api/v1
-// Added in later phases: /skills, /categories, /exchanges, /sessions,
-// /messages, /reviews, /notifications, /reports, /admin
+// Added in later phases: /exchanges, /sessions, /messages, /reviews,
+// /notifications, /reports, /admin
 router.use('/health', healthRoutes);
 router.use('/auth', authRoutes);
 router.use('/profiles', profileRoutes);
 router.use('/locations', locationRoutes);
+router.use('/categories', categoryRoutes);
+router.use('/skills', skillRoutes);
 
 module.exports = router;

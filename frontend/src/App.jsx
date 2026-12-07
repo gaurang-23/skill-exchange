@@ -3,6 +3,8 @@ import PublicLayout from './layouts/PublicLayout';
 import DashboardLayout from './layouts/DashboardLayout';
 import { AdminRoute, GuestOnlyRoute, ProtectedRoute } from './components/auth/RouteGuards';
 import HomePage from './pages/public/HomePage';
+import BrowseSkillsPage from './pages/public/BrowseSkillsPage';
+import SkillDetailPage from './pages/public/SkillDetailPage';
 import HowItWorksPage from './pages/public/HowItWorksPage';
 import AboutPage from './pages/public/AboutPage';
 import ContactPage from './pages/public/ContactPage';
@@ -12,6 +14,7 @@ import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import DashboardOverviewPage from './pages/dashboard/DashboardOverviewPage';
 import ProfilePage from './pages/dashboard/ProfilePage';
+import MySkillsPage from './pages/dashboard/MySkillsPage';
 import AccountSettingsPage from './pages/dashboard/AccountSettingsPage';
 import SystemStatusPage from './pages/dev/SystemStatusPage';
 import DesignSystemPage from './pages/dev/DesignSystemPage';
@@ -37,17 +40,8 @@ export default function App() {
           <Route path="register" element={<RegisterPage />} />
         </Route>
 
-        {/* Routes below are placeholders until their phase is implemented */}
-        <Route
-          path="skills"
-          element={
-            <PlannedPage
-              title="Browse Skills"
-              phase="Phase 3"
-              description="Skill listings with search, filters, sorting and pagination will be loaded from MySQL through the skills API."
-            />
-          }
-        />
+        <Route path="skills" element={<BrowseSkillsPage />} />
+        <Route path="skills/:id" element={<SkillDetailPage />} />
         <Route
           path="members"
           element={
@@ -71,17 +65,8 @@ export default function App() {
         <Route path="dashboard" element={<DashboardLayout />}>
           <Route index element={<DashboardOverviewPage />} />
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="skills" element={<MySkillsPage />} />
           <Route path="settings" element={<AccountSettingsPage />} />
-          <Route
-            path="skills"
-            element={
-              <PlannedPage
-                title="My Skills"
-                phase="Phase 3"
-                description="Add and manage skills you can teach and skills you want to learn."
-              />
-            }
-          />
           <Route
             path="exchanges"
             element={

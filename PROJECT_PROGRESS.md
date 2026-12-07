@@ -4,17 +4,17 @@ _Last updated: 7 December 2026_
 
 ## Current phase
 
-**Phase 2 - Authentication and Profiles: complete (code), live MySQL end-to-end verification pending local MySQL startup.**
+**Phase 3 - Skills and Categories: complete.**
 
-Next: Phase 3 - Skills and Categories (not started).
+Next: Phase 4 - Location-Based Browsing and Matching (not started).
 
 ## Phase overview
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| 1 | Setup, architecture, Sequelize config, schema, design system, theme, docs | Done (MySQL connection pending - see Known issues) |
-| 2 | Registration, login, JWT, bcrypt, auth middleware, roles, profiles, protected routes | Done (code & build verified; live MySQL test pending) |
-| 3 | Categories, offered/wanted skills, skill CRUD, image uploads, search and filters | Not started |
+| 1 | Setup, architecture, Sequelize config, schema, design system, theme, docs | Done |
+| 2 | Registration, login, JWT, bcrypt, auth middleware, roles, profiles, protected routes | Done |
+| 3 | Categories, offered/wanted skills, skill CRUD, discovery, backend search/filter/sort/pagination | Done |
 | 4 | Wardha default location, city/locality selection, member discovery, matching | Not started |
 | 5 | Exchange requests, confirmation window, references, accept/reject/cancel | Not started |
 | 6 | Sessions, messaging, notifications | Not started |
@@ -22,74 +22,65 @@ Next: Phase 3 - Skills and Categories (not started).
 | 8 | Complete UI, responsiveness, states, accessibility | Not started |
 | 9 | Full seed data, integration across all pages | Not started |
 
-## Completed in Phase 1
+## Completed in Phase 3
 
-- Inspected the repository (empty) and local environment (Node.js 26, npm 11, MySQL Server 8.0.43 installed).
-- Express backend scaffold with Helmet, CORS, morgan, rate limiters, central error handler, response helpers, and `GET /api/v1/health`.
-- Sequelize setup with 13 models, 13 migrations (`01-create-cities.js` to `13-create-reports.js`), and 2 repeatable reference seeders (`01-cities-and-localities.js`, `02-skill-categories.js`).
-- React + Vite + Tailwind CSS v4 frontend, Axios client, CSS-token design system, `ThemeContext` + `useTheme` light/dark toggle with flash prevention, `PublicLayout`, and static pages.
-- Documentation (`README.md`, `PROJECT_PROGRESS.md`, `TECHNICAL_DECISIONS.md`).
-
-## Completed in Phase 2
-
-- **Backend auth & authorization:**
-  - `middleware/auth.js`: `authenticate` (verifies Bearer JWT, loads user from MySQL, checks `status === 'ACTIVE'`, never trusts client/token roles) and `authorize(...roles)`.
-  - `validators/authValidator.js` & `validators/profileValidator.js`: `express-validator` rules for register, login, change password, and profile update.
-  - `services/authService.js`: bcrypt password hashing (10 salt rounds), transactional registration (creates `User` + default `UserProfile` defaulting to Wardha when seeded), login with `User.scope('withPassword')`, `getMe`, `changePassword`.
-  - `services/profileService.js`: `getMyProfile`, `updateMyProfile` (validates city/locality relationship, updates name & profile fields), `getPublicProfile` (never exposes email or private fields).
-  - `services/locationService.js`: `getCitiesWithLocalities` for database-driven city/locality selectors.
-  - Routes mounted under `/api/v1/auth`, `/api/v1/profiles`, and `/api/v1/locations`.
-- **Frontend auth, guards & workspace:**
-  - `AuthContext` + `useAuth` hook: session restoration from `/auth/me`, register, login, logout, `isAuthenticated`, `isAdmin`.
-  - `RouteGuards.jsx`: `ProtectedRoute`, `AdminRoute`, `GuestOnlyRoute`.
-  - `LoginPage` and `RegisterPage` with client-side and server-side validation.
-  - `DashboardLayout` with compact sidebar, mobile drawer, theme toggle, public-profile link, and logout.
-  - `DashboardOverviewPage` (real profile-completeness summary, no fake stats), `ProfilePage` (full edit form backed by `/profiles/me` and `/locations/cities`), `AccountSettingsPage` (account details + change password).
-  - `PublicProfilePage` (`/members/:userId`) backed by `/profiles/:userId`.
-  - Updated `Navbar` to show Dashboard / Admin / Log out when signed in.
-- Verified backend modules load cleanly and `frontend` production build (`npm run build`) succeeds.
+- **Backend categories & skills API:**
+  - `services/categoryService.js` + `GET /api/v1/categories`: returns active categories with SQL-computed active listing counts.
+  - `validators/skillValidator.js`: validation rules for offered skills, status toggles, and wanted skills.
+  - `services/skillService.js`:
+    - `listPublicSkills`: backend search (`q` on title/description), category (slug or id), experience level, teaching format, city (slug or id) + locality + `includeOnline` option, language, `minRating` (SQL subquery over visible reviews), sorting (`newest`, `oldest`, `title_asc`, `rating_desc`), and pagination.
+    - `getSkillById`: full skill details with teacher info and computed rating.
+    - Offered skill CRUD (`listMyOfferedSkills`, `createOfferedSkill`, `updateOfferedSkill`, `updateOfferedSkillStatus`, `deleteOfferedSkill`) with strict ownership checks and safe fallback to `INACTIVE` if referenced by an exchange.
+    - Wanted skill CRUD (`listMyWantedSkills`, `createWantedSkill`, `updateWantedSkill`, `deleteWantedSkill`) with ownership checks.
+  - Enriched `GET /api/v1/profiles/:userId` to include active `offeredSkills`, `wantedSkills`, `averageRating`, `reviewCount`, and `completedExchanges`.
+- **Frontend skill discovery & management:**
+  - `services/categoryService.js` & `services/skillService.js`.
+  - `components/skills/SkillListItem.jsx` (clean editorial listing rows) & `components/ui/Pagination.jsx`.
+  - `pages/public/BrowseSkillsPage.jsx` (`/skills`): URL-synced search, category sidebar, city/locality/online/level/format/language/rating filters, sort dropdown, and pagination.
+  - `pages/public/SkillDetailPage.jsx` (`/skills/:id`): full skill details, availability, optional image & portfolio link, teacher summary, and exchange CTA placeholder (wired in Phase 5).
+  - `pages/dashboard/MySkillsPage.jsx` (`/dashboard/skills`): tabbed workspace for **Skills I Can Teach** (add, edit, activate/deactivate, delete) and **Skills I Want to Learn** (add, edit, remove).
+  - Updated `HomePage` with database-driven Popular Categories and Recently Listed Skills, `PublicProfilePage` with real offered/wanted skills & stats, and `DashboardOverviewPage` with real offered/wanted skill counts.
+- Verified backend modules load cleanly and frontend production build (`npm run build`) succeeds.
 
 ## Pending features
 
-- Skills, categories API, offered/wanted skill CRUD, search/filter/sort/pagination (Phase 3)
-- Location selector in navigation defaulting to Wardha, member discovery, rule-based matching (Phase 4)
+- Global LocationContext + navbar city selector defaulting to Wardha, Discover Members page, and rule-based skill matching with explanations (Phase 4)
 - Exchange request workflow & non-monetary confirmation window (Phase 5)
 - Session scheduling, exchange messaging, notifications (Phase 6)
 - Reviews & ratings, Admin dashboard (Phase 7)
 - Final UI/UX and accessibility polish (Phase 8)
-- Full realistic dummy seeders and full end-to-end verification (Phase 9)
+- Full realistic dummy seeders for users, listings, exchanges, sessions, reviews, notifications, and reports (Phase 9)
 
 ## Known issues
 
-- **Local MySQL not yet started / credentials not configured.** `backend/.env` still has an empty `DB_PASSWORD` and MySQL was not running during Phase 1 checks. Migrations, seeders, and live database-backed auth/profile requests need to be verified once MySQL is running.
+- None currently blocking. Note that `BrowseSkillsPage` will appear empty until users publish skills or Phase 9 seeders populate listings (and Wardha auto-selection in the navbar is added in Phase 4).
 
 ## Database status
 
-- Schema defined across 13 migrations (`01-create-cities.js` through `13-create-reports.js`). No schema changes were required in Phase 2 because `users`, `user_profiles`, `cities`, and `localities` were designed in Phase 1.
-- Migrations run: **No** (waiting for local MySQL).
+- Database connection verified by user.
+- Schema across 13 migrations (`01-create-cities.js` through `13-create-reports.js`); no schema changes needed in Phase 3.
 
 ## Seed data status
 
-- Reference seeders written (`01-cities-and-localities.js`, `02-skill-categories.js`).
-- Seeders run: **No** (waiting for local MySQL).
+- Reference seeders ready (`01-cities-and-localities.js`, `02-skill-categories.js`).
+- Full demo users, listings, exchanges, reviews, and notifications are scheduled for Phase 9.
 
 ## API integration status
 
-- `GET /api/v1/health` -> `/dev/status`
-- `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`, `PATCH /api/v1/auth/password` -> `AuthContext`, `LoginPage`, `RegisterPage`, `AccountSettingsPage`
-- `GET /api/v1/profiles/me`, `PUT /api/v1/profiles/me`, `GET /api/v1/profiles/:userId` -> `ProfilePage`, `PublicProfilePage`
-- `GET /api/v1/locations/cities` -> `ProfilePage` city & locality dropdowns
+- `/health`, `/auth/*`, `/profiles/*`, `/locations/cities`, `/categories`, `/skills/*` all integrated with React frontend.
 
 ## Frontend implementation status
 
-- Public layout, static pages, Login, Register, Public Profile, User Dashboard layout, Dashboard Overview, My Profile, Account Settings: done.
-- Browse Skills, Discover Members, My Skills, Exchanges, Admin Dashboard: planned for Phases 3–7.
+- Public layout, Home, Browse Skills, Skill Details, Public Profile, How It Works, About, Contact, Login, Register, Dashboard Overview, My Profile, My Skills, Account Settings: done.
+- Discover Members, Exchanges, Sessions, Messages, Notifications, Reviews, Admin Dashboard: planned for Phases 4–7.
 
 ## Theme implementation status
 
-- All Phase 1 and Phase 2 pages (including Login, Register, DashboardLayout, ProfilePage, AccountSettingsPage, PublicProfilePage) use the centralized CSS variable tokens and work in both light and dark modes.
+- All Phase 1–3 pages and components use CSS tokens and work in both light and dark modes.
 
 ## Next steps
 
-1. Start local MySQL 8, set credentials in `backend/.env`, create `skill_exchange_platform`, and run `npm run db:check`, `npm run db:migrate`, `npm run db:seed`.
-2. Begin **Phase 3 — Skills and Categories**: categories API, offered & wanted skill CRUD, skill listing discovery with backend search/filtering/sorting/pagination, and frontend Browse Skills, Skill Details, and My Skills pages.
+Begin **Phase 4 — Location-Based Browsing and Matching**:
+1. Add `LocationContext` defaulting to **Wardha, Maharashtra** and a persistent city selector in the main navigation.
+2. Add backend member discovery (`GET /api/v1/users/members`) and rule-based matching (`GET /api/v1/skills/matches`) with plain-English match explanations.
+3. Build `DiscoverMembersPage` (`/members`) and wire Wardha-default filtering into `HomePage` and `BrowseSkillsPage`.
