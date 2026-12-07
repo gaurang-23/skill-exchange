@@ -1,0 +1,191 @@
+# Skill Exchange Platform - Technical Decisions
+
+This document explains the main choices made in the project and why. Sections marked _(planned)_ describe the intended approach for later phases and will be updated as they are built.
+
+## 1. Technology choices
+
+| Choice | Reason |
+| --- | --- |
+| React + Vite | Fast dev server, simple config, standard for new React projects |
+| Tailwind CSS v4 | Utility classes keep styling next to the markup; v4 works through a Vite plugin with no separate config file |
+| React Router DOM | Client-side routing with nested layouts (public, user dashboard, admin) |
+| Context API | Enough for the two pieces of global state (theme and logged-in user). Redux is not needed |
+| Axios | One configured client with base URL, token interceptor and shared error handling |
+| Express 4 | Widely taught and documented. Async errors are passed on with a small `asyncHandler` wrapper |
+| Sequelize + MySQL 8 | Relational data with many relationships (users, skills, exchanges, reviews) fits SQL well; migrations keep the schema versioned |
+| express-validator | Declarative validation rules per route |
+| bcrypt + jsonwebtoken | Standard password hashing and stateless authentication |
+| Helmet, CORS, express-rate-limit | Basic security headers, restricting the allowed frontend origin, limiting brute-force login attempts |
+
+Not used on purpose: Docker, MongoDB, Firebase, Redis, WebSockets, payment gateways, external AI APIs.
+
+## 2. Backend architecture
+
+Request flow:
+
+```
+route -> validator (express-validator) -> validate middleware -> [auth / role middleware] -> controller -> service -> Sequelize model -> MySQL
+                                                                                                   |
+                                                                          errors -> errorHandler -> JSON response
+```
+
+- **routes/** only map URLs to middleware and controllers.
+- **controllers/** read the request, call a service, send the response with `sendSuccess` / `sendPaginated`.
+- **services/** hold business rules and database queries (e.g. "only participants can update an exchange"). Keeping them out of controllers makes the rules easy to find and explain.
+- **middleware/** - `errorHandler` (central error formatting, also converts Sequelize errors), `validate`, `rateLimiter`, and from Phase 2 `authenticate` / `authorize`.
+- **utils/** - `ApiError` (throw with a status code), `asyncHandler`, `apiResponse`, `pagination`, `constants` (all enum values in one place).
+- **config/** - `env.js` reads `.env` once; `database.js` is shared by the running app and sequelize-cli.
+
+The server starts even if MySQL is down, so `/api/v1/health` can report the problem instead of the process crashing.
+
+## 3. Frontend architecture
+
+- `main.jsx` wraps the app in `ThemeProvider` and `BrowserRouter` (an `AuthProvider` is added in Phase 2).
+- `layouts/` - `PublicLayout` (navbar + footer). `DashboardLayout` and `AdminLayout` with compact sidebars come later.
+- `pages/` grouped by area: `public/`, `dev/`, later `dashboard/` and `admin/`.
+- `components/ui/` - small reusable building blocks (Button, Input, Select, Alert, Spinner, EmptyState, StatusLabel). `components/layout/` - Navbar, Footer, ThemeToggle.
+- `services/` - `api.js` (Axios instance) plus one file per resource (`healthService.js`, later `authService.js`, `skillService.js`, ...). Pages never call Axios directly.
+- No frontend mock data. Pages that are not built yet show a clear "Planned for Phase X" message.
+
+## 4. Database schema
+
+13 tables. The suggested `Skill` + `UserOfferedSkill` tables were combined into a single `skill_listings` table, because every offered skill is owned by exactly one user and has its own description, level, format and location. `cities` and `localities` were added so the location selector and filters are driven by MySQL.
+
+```mermaid
+erDiagram
+    users ||--|| user_profiles : has
+    cities ||--o{ localities : contains
+    cities ||--o{ user_profiles : "located in"
+    localities ||--o{ user_profiles : "located in"
+    users ||--o{ skill_listings : teaches
+    users ||--o{ wanted_skills : wants
+    skill_categories ||--o{ skill_listings : groups
+    skill_categories ||--o{ wanted_skills : groups
+    cities ||--o{ skill_listings : "offered in"
+    users ||--o{ exchange_requests : sends
+    users ||--o{ exchange_requests : receives
+    skill_listings ||--o{ exchange_requests : "requested skill"
+    skill_listings ||--o{ exchange_requests : "offered skill"
+    exchange_requests ||--o{ exchange_sessions : has
+    exchange_requests ||--o{ messages : has
+    exchange_requests ||--o{ reviews : has
+    users ||--o{ reviews : "writes / receives"
+    users ||--o{ notifications : receives
+    users ||--o{ reports : "reports / is reported"
+    skill_listings ||--o{ reports : "is reported"
+    reviews ||--o{ reports : "is reported"
+```
+
+| Table | Purpose | Key constraints |
+| --- | --- | --- |
+| `cities` | Browsable cities | `slug` unique, `is_default` (Wardha) |
+| `localities` | Areas within a city | unique (`city_id`, `name`) |
+| `users` | Login account, role, status | `email` unique, role ENUM USER/ADMIN |
+| `user_profiles` | Bio, avatar, location, languages (JSON), availability (JSON), preferences | `user_id` unique (1:1) |
+| `skill_categories` | Category list | `name`, `slug` unique |
+| `skill_listings` | Skills a user teaches | indexes on (status, city, locality), category, user, title |
+| `wanted_skills` | Skills a user wants to learn | unique (`user_id`, `title`) |
+| `exchange_requests` | Request between sender and receiver | `reference` unique, indexes on (sender, status), (receiver, status) |
+| `exchange_sessions` | Scheduled sessions | index on (exchange, date) |
+| `messages` | Exchange messages | index on (exchange, created_at) |
+| `reviews` | Rating 1-5 + comment | unique (`exchange_id`, `reviewer_id`), CHECK rating 1-5 |
+| `notifications` | In-app notifications | index on (user, is_read) |
+| `reports` | Moderation reports (user / listing / review) | index on status |
+
+### Deletion behaviour
+
+Exchange history must never break, so:
+
+- Users and skill listings referenced by exchanges use `ON DELETE RESTRICT`. Users are suspended (`status`) and listings deactivated (`status = INACTIVE / REMOVED`) instead of deleted.
+- Exchanges are never deleted; their status changes (CANCELLED, REJECTED, ...).
+- Data that only makes sense with its parent uses `CASCADE`: profile -> user, wanted skills -> user, notifications -> user, messages -> exchange.
+- Optional location / report targets use `SET NULL`.
+
+### Conventions
+
+- Tables and columns use `snake_case` (`underscored: true`); models use `camelCase`.
+- All tables have `created_at` / `updated_at`.
+- Schema changes are made only through migrations (no `sequelize.sync()`).
+- Seeders use `INSERT IGNORE` on unique keys and sequelize-cli's `SequelizeData` table, so running them again does not duplicate data.
+- Timezone is set to `+05:30` (IST).
+
+## 5. Authentication approach _(planned, Phase 2)_
+
+- Passwords hashed with bcrypt (10 salt rounds). The `User` model's default scope excludes `password_hash`, and `toJSON()` removes it as a second safety net.
+- On login the API returns a JWT containing only the user id. The token is stored in localStorage and sent as `Authorization: Bearer <token>` by the Axios interceptor.
+- `authenticate` middleware verifies the token and **loads the user from the database** on every request, so the role and status always come from MySQL, never from the token payload or from React.
+- Auth endpoints use the stricter `authLimiter`.
+
+## 6. Authorization approach _(planned)_
+
+- `authorize('ADMIN')` middleware protects every `/admin` route.
+- Ownership checks live in services: e.g. updating a listing loads it and compares `listing.userId` with `req.user.id`; exchange actions check that the user is the sender or receiver. Failing checks return 403 (or 404 to avoid revealing private records).
+- React route guards (`ProtectedRoute`, `AdminRoute`) only improve UX; the backend is the real protection.
+
+## 7. Exchange workflow _(planned, Phase 5)_
+
+Allowed status transitions (validated in the exchange service):
+
+| From | To | Who |
+| --- | --- | --- |
+| PENDING | ACCEPTED / REJECTED | Receiver |
+| PENDING | CANCELLED | Sender |
+| ACCEPTED | IN_PROGRESS | Either participant (automatically when the first session is scheduled) |
+| ACCEPTED / IN_PROGRESS | CANCELLED | Either participant |
+| IN_PROGRESS | COMPLETED | When both `sender_completed` and `receiver_completed` are true |
+
+References look like `SEP-2026-4F7K2Q` (prefix, year, 6 random characters), checked for uniqueness before saving. The confirmation screen clearly states "Skill Exchange - No Payment Required"; there are no prices or payment fields anywhere.
+
+## 8. Matching algorithm _(planned, Phase 4)_
+
+Plain JavaScript scoring over candidate listings fetched with SQL:
+
+| Rule | Points | Explanation shown |
+| --- | --- | --- |
+| Listing title/category matches one of my wanted skills | 40 | "Offers a skill you want to learn." |
+| They want a skill I teach | 20 | "Wants to learn a skill you offer." |
+| Teaching format compatible with my preference | 10 | "Offers your preferred teaching format." |
+| Same city (or listing is online) | 10 | "Available in your selected city." |
+| Shared language | 10 | "Matches your preferred language." |
+| Overlapping availability slot | 5 | "Available at times that suit you." |
+| Average rating / completed exchanges | up to 5 | "Highly rated by other members." |
+
+Results are sorted by score. This is described as rule-based matching, not AI.
+
+## 9. Location filtering _(planned, Phase 4)_
+
+- Cities and localities are stored in MySQL; `GET /locations/cities` returns them with Wardha marked `isDefault`.
+- A `LocationContext` stores the selected city (default Wardha) in localStorage and in the URL query (`?city=wardha&locality=...`), so it survives navigation and refresh.
+- The skills API filters by `city_id` / `locality_id` on the backend. Online listings (`teaching_format = ONLINE` or `BOTH`) can be included regardless of the selected city via an "Include online" option.
+
+## 10. Image storage
+
+- Phase 1: no images yet. `avatar_url`, `avatar_file_id`, `image_url` and `image_file_id` columns are ready.
+- Decision deferred to Phase 3: if uploads are needed, Multer receives the file on the backend and uploads it to ImageKit using backend-only credentials; the URL and file id are stored in MySQL so images can be replaced and deleted. Seed data may use static image URLs.
+
+## 11. UI design system
+
+- Goal: a calm, practical community site, not a generic SaaS template.
+- Colours (CSS variables in `src/index.css`, exposed to Tailwind with `@theme inline`):
+  - Light: warm off-white background `#f7f5f0`, white surfaces, charcoal text `#1f2328`, muted teal accent `#0f766e`, coral highlight `#b9533b`.
+  - Dark: charcoal background `#15171a`, slate surfaces `#1e2125`, light text `#e8e6e1`, lighter teal `#3fb3a4`.
+- Typography: serif display headings (Georgia stack) for an editorial feel, system sans-serif for body text. No web font downloads.
+- Structure over decoration: dividers, definition lists, tables and numbered lists instead of card grids everywhere. Small radius (`rounded-md`) used selectively; status labels are square-cornered outlines, not pills.
+- No logo or brand mark: the name "Skill Exchange Platform" is shown as text. No sparkle / robot / AI icons, no emojis.
+- Accessibility: visible focus outlines, `aria-*` on form controls, skip-to-content link, labelled icon buttons.
+
+## 12. Theme implementation
+
+- `ThemeContext` holds `theme` (`light` | `dark`) and `toggleTheme`; `useTheme()` reads it.
+- Tailwind dark variant is class-based: `@custom-variant dark (&:where(.dark, .dark *))`.
+- Because all components use token classes (`bg-surface`, `text-fg`, `border-line`), switching the `.dark` class on `<html>` re-themes everything without per-component `dark:` classes.
+- The choice is saved in localStorage (`sep-theme`). Light is the default for first-time visitors.
+- An inline script in `index.html` applies the saved class before React loads, which prevents a flash of the wrong theme.
+
+## 13. API conventions
+
+- Base path `/api/v1`, resource-based routes, standard HTTP methods.
+- Success: `{ success: true, message, data }`; paginated lists add `pagination: { total, page, limit, totalPages }`.
+- Errors: `{ success: false, message, errors: [{ field, message }] }`.
+- Status codes: 200 OK, 201 Created, 400 validation, 401 not logged in, 403 not allowed, 404 not found, 409 duplicate, 429 rate limited, 500 server error.
+- Query parameters for lists: `page`, `limit` (max 50), `sort`, and resource-specific filters (`q`, `category`, `level`, `format`, `city`, `locality`, `language`, `minRating`).

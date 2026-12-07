@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Skill Exchange Platform - teach what you know and learn from people around you." />
+    <title>Skill Exchange Platform</title>
+
+    <!--
+      Apply the saved theme before React loads so the page never flashes
+      the wrong colours. Light mode is the default for first-time visitors.
+      The key must match THEME_STORAGE_KEY in src/utils/constants.js.
+    -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('sep-theme');
+          if (saved === 'dark') document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

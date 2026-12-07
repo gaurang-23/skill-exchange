@@ -1,0 +1,26 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { APP_NAME } from '../utils/constants';
+
+// Page titles per route. Pages not listed just use the application name.
+const TITLES = {
+  '/': APP_NAME,
+  '/skills': `Browse Skills | ${APP_NAME}`,
+  '/members': `Discover Members | ${APP_NAME}`,
+  '/how-it-works': `How It Works | ${APP_NAME}`,
+  '/about': `About | ${APP_NAME}`,
+  '/contact': `Contact | ${APP_NAME}`,
+  '/login': `Log in | ${APP_NAME}`,
+  '/register': `Create an account | ${APP_NAME}`,
+  '/dev/status': `System status | ${APP_NAME}`,
+  '/dev/design-system': `Design system | ${APP_NAME}`,
+};
+
+// Updates the browser tab title whenever the route changes
+export default function useDocumentTitle() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    document.title = TITLES[pathname] || APP_NAME;
+  }, [pathname]);
+}

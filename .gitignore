@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Environment files (real credentials must never be committed)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Build output
+dist/
+build/
+
+# Uploaded files kept locally during development
+backend/uploads/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,182 @@
+# Skill Exchange Platform
+
+Skill Exchange Platform is a peer-to-peer web application where people teach skills they know and learn skills from other members in return. There is no money involved: a member who teaches Java can learn UI/UX design from a member who wants to learn Java.
+
+The default browsing location is **Wardha, Maharashtra, India**, and the platform covers 12 cities across Maharashtra.
+
+> **Status:** Phase 1 (setup and foundations) is complete. Most features below are planned and are built phase by phase. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the exact status.
+
+---
+
+## Main features (planned)
+
+- Registration, login and JWT authentication with USER and ADMIN roles
+- Member profiles with city, locality, languages and availability
+- Skills a member can teach (listings) and skills they want to learn
+- Browse skills with backend search, filters, sorting and pagination
+- Location-based browsing (Wardha by default, 12 Maharashtra cities, locality filter)
+- Simple rule-based skill matching with plain-English explanations
+- Exchange requests with a non-monetary confirmation step and a unique reference
+- Accept / reject / cancel, session scheduling and exchange messaging
+- Reviews and ratings after completed exchanges
+- Notifications
+- Admin dashboard: statistics, users, categories, listings, exchanges, reports, reviews
+- Complete light and dark theme
+
+## Technology stack
+
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React 19, Vite, React Router DOM, Tailwind CSS v4, Axios, Context API, Lucide React |
+| Backend | Node.js, Express 4, Sequelize 6, express-validator, JWT, bcrypt, Helmet, CORS, express-rate-limit |
+| Database | MySQL 8 (local), Sequelize migrations and seeders |
+| Images | ImageKit (optional, added in Phase 3 only if needed) |
+
+No Docker, cloud databases or payment gateways are used. Everything runs locally.
+
+## Project structure
+
+```
+skill-exchange/
+├── backend/
+│   ├── config/          # env.js (reads .env), database.js (Sequelize + sequelize-cli config)
+│   ├── controllers/     # Handle req/res, call services
+│   ├── middleware/      # Error handler, validation, rate limiting (auth middleware in Phase 2)
+│   ├── migrations/      # One migration per table
+│   ├── models/          # Sequelize models and associations
+│   ├── routes/          # Express routers, mounted under /api/v1
+│   ├── scripts/         # Helper scripts (db connection check)
+│   ├── seeders/         # Repeatable seed data
+│   ├── services/        # Business logic and database queries
+│   ├── utils/           # ApiError, asyncHandler, response helpers, constants
+│   ├── validators/      # express-validator rule sets (from Phase 2)
+│   ├── app.js           # Express app setup
+│   └── server.js        # Starts the server
+├── frontend/
+│   └── src/
+│       ├── components/  # ui/ (Button, Input, ...) and layout/ (Navbar, Footer, ThemeToggle)
+│       ├── context/     # ThemeContext (AuthContext in Phase 2)
+│       ├── hooks/       # useTheme, useDocumentTitle
+│       ├── layouts/     # PublicLayout (dashboard layouts later)
+│       ├── pages/       # public/, dev/ and later dashboard/ and admin/
+│       ├── services/    # Axios client and API functions
+│       └── utils/       # Constants
+├── README.md
+├── PROJECT_PROGRESS.md
+└── TECHNICAL_DECISIONS.md
+```
+
+## Local setup
+
+### 1. Prerequisites
+
+- Node.js 18 or newer
+- MySQL Server 8.x installed locally
+- Optional: Sqlectron (or MySQL Workbench) to browse the database
+
+### 2. Install and start MySQL 8
+
+1. Download MySQL Community Server 8 from https://dev.mysql.com/downloads/mysql/ and install it. Remember the root password you set.
+2. Start the MySQL service:
+   - **Windows:** open *Services* (`services.msc`), find **MySQL80** and click *Start*, or run `net start MySQL80` in an Administrator terminal.
+   - **macOS (Homebrew):** `brew services start mysql`
+   - **Linux:** `sudo systemctl start mysql`
+3. Check that it is running:
+   ```bash
+   mysql -u root -p -e "SELECT VERSION();"
+   ```
+   On Windows the client is at `C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe` if it is not on your PATH.
+
+### 3. Create the database
+
+```sql
+CREATE DATABASE skill_exchange_platform CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Optionally create a separate user instead of using root:
+
+```sql
+CREATE USER 'sep_user'@'localhost' IDENTIFIED BY 'choose_a_password';
+GRANT ALL PRIVILEGES ON skill_exchange_platform.* TO 'sep_user'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+### 4. Configure the backend
+
+```bash
+cd backend
+npm install
+copy .env.example .env      # Windows  (macOS/Linux: cp .env.example .env)
+```
+
+Edit `backend/.env`:
+
+| Variable | Description |
+| --- | --- |
+| `PORT` | API port (default `5000`) |
+| `CLIENT_URL` | React dev server URL allowed by CORS (default `http://localhost:5173`) |
+| `DB_HOST`, `DB_PORT` | MySQL host and port (default `127.0.0.1`, `3306`) |
+| `DB_NAME` | `skill_exchange_platform` |
+| `DB_USER`, `DB_PASSWORD` | Your local MySQL credentials |
+| `DB_LOGGING` | `true` to print SQL queries |
+| `JWT_SECRET` | Long random string. Generate one with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+| `JWT_EXPIRES_IN` | Token lifetime, e.g. `1d` |
+| `IMAGEKIT_*` | Optional, only needed once image uploads are enabled |
+
+### 5. Check the connection, run migrations and seeders
+
+```bash
+npm run db:check      # verifies credentials and that the database exists
+npm run db:migrate    # creates all tables
+npm run db:seed       # inserts reference data (cities, localities, categories)
+```
+
+Seeders are repeatable: running `npm run db:seed` again does not create duplicates. `npm run db:reset` drops and recreates everything.
+
+### 6. Start the backend
+
+```bash
+npm run dev           # nodemon, restarts on changes
+```
+
+The API runs at http://localhost:5000/api/v1. Check http://localhost:5000/api/v1/health.
+
+### 7. Start the frontend
+
+```bash
+cd frontend
+npm install
+copy .env.example .env      # optional - the default API URL is already http://localhost:5000/api/v1
+npm run dev
+```
+
+Open http://localhost:5173. The page http://localhost:5173/dev/status shows whether the API and MySQL are reachable, and http://localhost:5173/dev/design-system shows the UI components in both themes.
+
+## ImageKit setup
+
+Not used yet. If image uploads are added in Phase 3, the private key will only live in `backend/.env` and uploads will go through the backend. Setup steps will be documented here.
+
+## Demo accounts
+
+Demo users are created by the seeders in Phase 9. Credentials will be listed here (development only).
+
+## API documentation
+
+All endpoints are under `/api/v1` and use this response format:
+
+```json
+{ "success": true, "message": "...", "data": {} }
+{ "success": false, "message": "Validation failed", "errors": [{ "field": "email", "message": "..." }] }
+```
+
+Paginated lists also return `pagination: { total, page, limit, totalPages }`.
+
+| Method | Endpoint | Auth | Description | Status |
+| --- | --- | --- | --- | --- |
+| GET | `/health` | Public | API and MySQL connection status | Done |
+
+Endpoints for `/auth`, `/users`, `/profiles`, `/skills`, `/categories`, `/locations`, `/exchanges`, `/sessions`, `/messages`, `/reviews`, `/notifications`, `/reports` and `/admin` are added in later phases.
+
+## Screenshots
+
+Screenshots will be added once the main pages are complete.

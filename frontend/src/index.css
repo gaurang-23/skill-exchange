@@ -1,0 +1,146 @@
+@import 'tailwindcss';
+
+/* Dark mode is controlled by a "dark" class on <html> (set by ThemeContext). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------
+   Design tokens
+   All colours are defined once here as CSS variables. Components use
+   Tailwind classes such as bg-surface, text-fg, border-line, bg-accent,
+   so switching the theme only changes these variables.
+   ------------------------------------------------------------ */
+:root {
+  --bg: #f7f5f0;            /* warm off-white page background */
+  --surface: #ffffff;       /* cards, tables, forms */
+  --surface-muted: #f0ede6; /* table headers, subtle sections */
+  --line: #e2ddd3;          /* borders and dividers */
+  --line-strong: #cfc8bb;
+  --fg: #1f2328;            /* main text - dark charcoal */
+  --muted: #5c6370;         /* secondary text */
+  --accent: #0f766e;        /* muted teal */
+  --accent-hover: #115e59;
+  --accent-soft: #e3f0ee;
+  --accent-fg: #ffffff;     /* text on accent buttons */
+  --coral: #b9533b;         /* secondary highlight */
+  --success: #2f7d4f;
+  --warning: #9a5b07;
+  --danger: #b42318;
+  --danger-soft: #fbeae8;
+  --focus: #0f766e;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #15171a;
+  --surface: #1e2125;
+  --surface-muted: #262a2f;
+  --line: #33383f;
+  --line-strong: #454b54;
+  --fg: #e8e6e1;
+  --muted: #a3a8b0;
+  --accent: #3fb3a4;
+  --accent-hover: #63c6b9;
+  --accent-soft: #1b3431;
+  --accent-fg: #0f1513;
+  --coral: #e2826a;
+  --success: #5fbf86;
+  --warning: #e0a94a;
+  --danger: #f07a6e;
+  --danger-soft: #3a2220;
+  --focus: #63c6b9;
+  color-scheme: dark;
+}
+
+/* Expose the variables to Tailwind as colour utilities */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+  --color-coral: var(--coral);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: Georgia, Cambria, 'Times New Roman', serif;
+}
+
+/* ------------------------------------------------------------
+   Base styles
+   ------------------------------------------------------------ */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    line-height: 1.55;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply text-fg;
+    line-height: 1.2;
+  }
+
+  a {
+    @apply text-accent;
+  }
+
+  /* Visible keyboard focus everywhere */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+  }
+}
+
+/* ------------------------------------------------------------
+   Small set of reusable component classes.
+   Most styling is done with Tailwind utilities in the components.
+   ------------------------------------------------------------ */
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+
+  .form-label {
+    @apply mb-1.5 block text-sm font-medium text-fg;
+  }
+
+  .form-control {
+    @apply block w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-fg placeholder:text-muted transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .form-error {
+    @apply mt-1 text-sm text-danger;
+  }
+
+  /* Plain data table used in dashboards and admin pages */
+  .data-table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+  .data-table th {
+    @apply border-b border-line bg-surface-muted px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted;
+  }
+  .data-table td {
+    @apply border-b border-line px-4 py-3 align-top text-fg;
+  }
+  .data-table tbody tr:hover {
+    @apply bg-surface-muted/60;
+  }
+}
