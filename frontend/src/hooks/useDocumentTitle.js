@@ -12,6 +12,12 @@ const TITLES = {
   '/contact': `Contact | ${APP_NAME}`,
   '/login': `Log in | ${APP_NAME}`,
   '/register': `Create an account | ${APP_NAME}`,
+  '/dashboard': `Dashboard | ${APP_NAME}`,
+  '/dashboard/profile': `My Profile | ${APP_NAME}`,
+  '/dashboard/skills': `My Skills | ${APP_NAME}`,
+  '/dashboard/exchanges': `Exchanges | ${APP_NAME}`,
+  '/dashboard/settings': `Account Settings | ${APP_NAME}`,
+  '/admin': `Admin Dashboard | ${APP_NAME}`,
   '/dev/status': `System status | ${APP_NAME}`,
   '/dev/design-system': `Design system | ${APP_NAME}`,
 };

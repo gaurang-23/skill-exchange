@@ -4,7 +4,7 @@ Skill Exchange Platform is a peer-to-peer web application where people teach ski
 
 The default browsing location is **Wardha, Maharashtra, India**, and the platform covers 12 cities across Maharashtra.
 
-> **Status:** Phase 1 (setup and foundations) is complete. Most features below are planned and are built phase by phase. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the exact status.
+> **Status:** Phases 1 and 2 (setup, authentication, roles, and profiles) are complete. Remaining features are built phase by phase. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the exact status.
 
 ---
 
@@ -174,8 +174,17 @@ Paginated lists also return `pagination: { total, page, limit, totalPages }`.
 | Method | Endpoint | Auth | Description | Status |
 | --- | --- | --- | --- | --- |
 | GET | `/health` | Public | API and MySQL connection status | Done |
+| POST | `/auth/register` | Public | Register a new account and default profile | Done |
+| POST | `/auth/login` | Public | Log in and receive a JWT | Done |
+| POST | `/auth/logout` | User | Confirm logout | Done |
+| GET | `/auth/me` | User | Fetch current user and profile | Done |
+| PATCH | `/auth/password` | User | Change password | Done |
+| GET | `/profiles/me` | User | Fetch own profile | Done |
+| PUT | `/profiles/me` | User | Update own profile | Done |
+| GET | `/profiles/:userId` | Public | Fetch public member profile | Done |
+| GET | `/locations/cities` | Public | List Maharashtra cities and localities | Done |
 
-Endpoints for `/auth`, `/users`, `/profiles`, `/skills`, `/categories`, `/locations`, `/exchanges`, `/sessions`, `/messages`, `/reviews`, `/notifications`, `/reports` and `/admin` are added in later phases.
+Endpoints for `/skills`, `/categories`, `/exchanges`, `/sessions`, `/messages`, `/reviews`, `/notifications`, `/reports` and `/admin` are added in later phases.
 
 ## Screenshots
 

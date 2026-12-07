@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
 import Button from '../ui/Button';
+import useAuth from '../../hooks/useAuth';
 import { APP_NAME } from '../../utils/constants';
 
 const NAV_LINKS = [
@@ -17,6 +18,14 @@ const linkClass = ({ isActive }) =>
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    setMenuOpen(false);
+    await logout();
+    navigate('/', { replace: true });
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
@@ -37,12 +46,30 @@ export default function Navbar() {
         <div className="hidden items-center gap-2 md:flex">
           {/* The city selector (default: Wardha) is added here in Phase 4 */}
           <ThemeToggle />
-          <Button as={Link} to="/login" variant="ghost" size="sm">
-            Log in
-          </Button>
-          <Button as={Link} to="/register" size="sm">
-            Join
-          </Button>
+          {isAuthenticated ? (
+            <>
+              <Button as={Link} to="/dashboard" variant="ghost" size="sm">
+                Dashboard
+              </Button>
+              {isAdmin && (
+                <Button as={Link} to="/admin" variant="ghost" size="sm">
+                  Admin
+                </Button>
+              )}
+              <Button variant="secondary" size="sm" onClick={handleLogout}>
+                Log out
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button as={Link} to="/login" variant="ghost" size="sm">
+                Log in
+              </Button>
+              <Button as={Link} to="/register" size="sm">
+                Join
+              </Button>
+            </>
+          )}
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
@@ -67,13 +94,32 @@ export default function Navbar() {
                 {link.label}
               </NavLink>
             ))}
-            <div className="mt-2 flex gap-2 border-t border-line pt-4">
-              <Button as={Link} to="/login" variant="secondary" size="sm" onClick={() => setMenuOpen(false)}>
-                Log in
-              </Button>
-              <Button as={Link} to="/register" size="sm" onClick={() => setMenuOpen(false)}>
-                Join
-              </Button>
+            <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+              {isAuthenticated ? (
+                <>
+                  <span className="w-full text-xs text-muted">Signed in as {user?.name}</span>
+                  <Button as={Link} to="/dashboard" size="sm" onClick={() => setMenuOpen(false)}>
+                    Dashboard
+                  </Button>
+                  {isAdmin && (
+                    <Button as={Link} to="/admin" variant="secondary" size="sm" onClick={() => setMenuOpen(false)}>
+                      Admin
+                    </Button>
+                  )}
+                  <Button variant="ghost" size="sm" onClick={handleLogout}>
+                    Log out
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button as={Link} to="/login" variant="secondary" size="sm" onClick={() => setMenuOpen(false)}>
+                    Log in
+                  </Button>
+                  <Button as={Link} to="/register" size="sm" onClick={() => setMenuOpen(false)}>
+                    Join
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         </div>

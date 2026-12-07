@@ -109,18 +109,20 @@ Exchange history must never break, so:
 - Seeders use `INSERT IGNORE` on unique keys and sequelize-cli's `SequelizeData` table, so running them again does not duplicate data.
 - Timezone is set to `+05:30` (IST).
 
-## 5. Authentication approach _(planned, Phase 2)_
+## 5. Authentication approach (implemented, Phase 2)
 
-- Passwords hashed with bcrypt (10 salt rounds). The `User` model's default scope excludes `password_hash`, and `toJSON()` removes it as a second safety net.
-- On login the API returns a JWT containing only the user id. The token is stored in localStorage and sent as `Authorization: Bearer <token>` by the Axios interceptor.
-- `authenticate` middleware verifies the token and **loads the user from the database** on every request, so the role and status always come from MySQL, never from the token payload or from React.
-- Auth endpoints use the stricter `authLimiter`.
+- Passwords are hashed with bcrypt (10 salt rounds) in `services/authService.js`. The `User` model's default scope excludes `password_hash`, and `toJSON()` removes it as a second safety net.
+- On register/login the API returns a JWT containing only `{ sub: user.id }`. The token is stored in `localStorage` (`sep-token`) and sent as `Authorization: Bearer <token>` by the Axios interceptor.
+- `middleware/auth.js` (`authenticate`) verifies the token and **loads the user from MySQL** on every request, checking `status === 'ACTIVE'`, so the role and status always come from the database, never from the token payload or from React.
+- Registration runs inside a Sequelize transaction that creates both the `User` and a default `UserProfile` (pre-selecting Wardha when cities are seeded).
+- `/auth/register` and `/auth/login` use the stricter `authLimiter`.
 
-## 6. Authorization approach _(planned)_
+## 6. Authorization approach (middleware implemented in Phase 2; resource checks added per feature)
 
-- `authorize('ADMIN')` middleware protects every `/admin` route.
-- Ownership checks live in services: e.g. updating a listing loads it and compares `listing.userId` with `req.user.id`; exchange actions check that the user is the sender or receiver. Failing checks return 403 (or 404 to avoid revealing private records).
-- React route guards (`ProtectedRoute`, `AdminRoute`) only improve UX; the backend is the real protection.
+- `authorize('ADMIN')` middleware in `middleware/auth.js` protects administrative routes.
+- Profile updates (`/profiles/me`) are always scoped to `req.user.id`, preventing users from editing another member's profile.
+- Ownership checks for listings, exchanges, messages, and reviews will live in their respective services as those phases are built.
+- React route guards (`ProtectedRoute`, `AdminRoute`, `GuestOnlyRoute` in `RouteGuards.jsx`) handle navigation UX; the backend remains the real enforcement layer.
 
 ## 7. Exchange workflow _(planned, Phase 5)_
 

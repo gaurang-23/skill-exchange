@@ -4,16 +4,16 @@ _Last updated: 7 December 2026_
 
 ## Current phase
 
-**Phase 1 - Repository inspection and initial setup: complete (code), database connection not yet verified.**
+**Phase 2 - Authentication and Profiles: complete (code), live MySQL end-to-end verification pending local MySQL startup.**
 
-Next: Phase 2 - Authentication and profiles (not started).
+Next: Phase 3 - Skills and Categories (not started).
 
 ## Phase overview
 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1 | Setup, architecture, Sequelize config, schema, design system, theme, docs | Done (MySQL connection pending - see Known issues) |
-| 2 | Registration, login, JWT, bcrypt, auth middleware, roles, profiles, protected routes | Not started |
+| 2 | Registration, login, JWT, bcrypt, auth middleware, roles, profiles, protected routes | Done (code & build verified; live MySQL test pending) |
 | 3 | Categories, offered/wanted skills, skill CRUD, image uploads, search and filters | Not started |
 | 4 | Wardha default location, city/locality selection, member discovery, matching | Not started |
 | 5 | Exchange requests, confirmation window, references, accept/reject/cancel | Not started |
@@ -24,74 +24,72 @@ Next: Phase 2 - Authentication and profiles (not started).
 
 ## Completed in Phase 1
 
-- Inspected the repository: it was empty (no existing code, dependencies or configuration).
-- Checked the environment: Node.js 26, npm 11, MySQL Server 8.0.43 installed at `C:\Program Files\MySQL\MySQL Server 8.0`.
-- Express backend: `app.js`, `server.js`, Helmet, CORS, JSON parsing, morgan logging, general rate limiter, auth rate limiter (ready for Phase 2), central error handler, 404 handler, consistent response helpers, `ApiError`, `asyncHandler`, pagination helper, shared constants.
-- `GET /api/v1/health` endpoint reporting API and MySQL status (verified manually: returns 200; unknown routes return the standard 404 JSON).
-- Sequelize configuration shared by the app and sequelize-cli (`.sequelizerc`, `config/database.js`).
-- 13 Sequelize models with associations, and 13 migrations with foreign keys, unique constraints, indexes and a CHECK constraint on review ratings.
-- Repeatable reference seeders: 12 Maharashtra cities (Wardha default) with 77 localities, and 15 skill categories.
-- `npm run db:check` script that reports whether credentials work and whether the database exists.
-- React + Vite frontend with Tailwind CSS v4, React Router, Axios client with token interceptor and error helper.
-- Design system: CSS variable tokens for light/dark, Button, Input, Select, Alert, Spinner, EmptyState, StatusLabel, table styles.
-- Theme: `ThemeContext`, `useTheme` hook, sun/moon toggle in the navigation, saved in localStorage, light default, inline script in `index.html` to avoid a wrong-theme flash.
-- Public layout with responsive navigation (mobile menu) and footer, using the plain-text name "Skill Exchange Platform".
-- Pages: Home (editorial hero, search box, how it works, join section), How It Works, About, Contact, 404.
-- Honest placeholder pages for Browse Skills, Discover Members, Login and Register (state which phase builds them).
-- Development pages: `/dev/status` (API + MySQL status) and `/dev/design-system` (components in both themes).
-- Frontend production build verified (`npm run build` succeeds).
-- README.md, PROJECT_PROGRESS.md, TECHNICAL_DECISIONS.md created.
+- Inspected the repository (empty) and local environment (Node.js 26, npm 11, MySQL Server 8.0.43 installed).
+- Express backend scaffold with Helmet, CORS, morgan, rate limiters, central error handler, response helpers, and `GET /api/v1/health`.
+- Sequelize setup with 13 models, 13 migrations (`01-create-cities.js` to `13-create-reports.js`), and 2 repeatable reference seeders (`01-cities-and-localities.js`, `02-skill-categories.js`).
+- React + Vite + Tailwind CSS v4 frontend, Axios client, CSS-token design system, `ThemeContext` + `useTheme` light/dark toggle with flash prevention, `PublicLayout`, and static pages.
+- Documentation (`README.md`, `PROJECT_PROGRESS.md`, `TECHNICAL_DECISIONS.md`).
+
+## Completed in Phase 2
+
+- **Backend auth & authorization:**
+  - `middleware/auth.js`: `authenticate` (verifies Bearer JWT, loads user from MySQL, checks `status === 'ACTIVE'`, never trusts client/token roles) and `authorize(...roles)`.
+  - `validators/authValidator.js` & `validators/profileValidator.js`: `express-validator` rules for register, login, change password, and profile update.
+  - `services/authService.js`: bcrypt password hashing (10 salt rounds), transactional registration (creates `User` + default `UserProfile` defaulting to Wardha when seeded), login with `User.scope('withPassword')`, `getMe`, `changePassword`.
+  - `services/profileService.js`: `getMyProfile`, `updateMyProfile` (validates city/locality relationship, updates name & profile fields), `getPublicProfile` (never exposes email or private fields).
+  - `services/locationService.js`: `getCitiesWithLocalities` for database-driven city/locality selectors.
+  - Routes mounted under `/api/v1/auth`, `/api/v1/profiles`, and `/api/v1/locations`.
+- **Frontend auth, guards & workspace:**
+  - `AuthContext` + `useAuth` hook: session restoration from `/auth/me`, register, login, logout, `isAuthenticated`, `isAdmin`.
+  - `RouteGuards.jsx`: `ProtectedRoute`, `AdminRoute`, `GuestOnlyRoute`.
+  - `LoginPage` and `RegisterPage` with client-side and server-side validation.
+  - `DashboardLayout` with compact sidebar, mobile drawer, theme toggle, public-profile link, and logout.
+  - `DashboardOverviewPage` (real profile-completeness summary, no fake stats), `ProfilePage` (full edit form backed by `/profiles/me` and `/locations/cities`), `AccountSettingsPage` (account details + change password).
+  - `PublicProfilePage` (`/members/:userId`) backed by `/profiles/:userId`.
+  - Updated `Navbar` to show Dashboard / Admin / Log out when signed in.
+- Verified backend modules load cleanly and `frontend` production build (`npm run build`) succeeds.
 
 ## Pending features
 
-Everything in Phases 2-9. In particular, from the main requirements:
-
-- Authentication, roles and profiles (Phase 2)
-- Skills, categories API, search/filter/sort/pagination, image upload decision (Phase 3)
-- Location selector in the navigation with Wardha default, member discovery, matching (Phase 4)
-- Home page sections that need data: featured skills, popular categories, members near the selected city (Phases 3-4)
-- Exchange workflow and confirmation window (Phase 5)
-- Sessions, messages, notifications (Phase 6)
-- Reviews, admin dashboard (Phase 7)
-- User and admin dashboard layouts with sidebars (Phases 2, 7, 8)
-- Demo users and full seed data (Phase 9)
+- Skills, categories API, offered/wanted skill CRUD, search/filter/sort/pagination (Phase 3)
+- Location selector in navigation defaulting to Wardha, member discovery, rule-based matching (Phase 4)
+- Exchange request workflow & non-monetary confirmation window (Phase 5)
+- Session scheduling, exchange messaging, notifications (Phase 6)
+- Reviews & ratings, Admin dashboard (Phase 7)
+- Final UI/UX and accessibility polish (Phase 8)
+- Full realistic dummy seeders and full end-to-end verification (Phase 9)
 
 ## Known issues
 
-- **MySQL connection not verified.** The MySQL service was not running when checked (`ECONNREFUSED 127.0.0.1:3306`), and no database password has been provided. `backend/.env` was created from `.env.example` with a generated `JWT_SECRET` and an **empty** `DB_PASSWORD`. Migrations and seeders have therefore **not been run yet**.
-- `npm audit` reports moderate advisories in transitive dependencies of `sequelize-cli` (dev only). Not addressed yet.
-- npm 11 skipped bcrypt's install script; bcrypt still loads correctly from its bundled prebuilt binary (verified by hashing a test string).
+- **Local MySQL not yet started / credentials not configured.** `backend/.env` still has an empty `DB_PASSWORD` and MySQL was not running during Phase 1 checks. Migrations, seeders, and live database-backed auth/profile requests need to be verified once MySQL is running.
 
 ## Database status
 
-- Database name: `skill_exchange_platform` (not yet created/verified on the local server).
-- Migrations written: 13 tables (`cities`, `localities`, `users`, `user_profiles`, `skill_categories`, `skill_listings`, `wanted_skills`, `exchange_requests`, `exchange_sessions`, `messages`, `reviews`, `notifications`, `reports`).
-- Migrations run: **No** (waiting for MySQL).
+- Schema defined across 13 migrations (`01-create-cities.js` through `13-create-reports.js`). No schema changes were required in Phase 2 because `users`, `user_profiles`, `cities`, and `localities` were designed in Phase 1.
+- Migrations run: **No** (waiting for local MySQL).
 
 ## Seed data status
 
-- Written: cities + localities, skill categories (reference data, repeatable).
-- Run: **No**.
-- Users, listings, exchanges, sessions, reviews, notifications, reports: Phase 9.
+- Reference seeders written (`01-cities-and-localities.js`, `02-skill-categories.js`).
+- Seeders run: **No** (waiting for local MySQL).
 
 ## API integration status
 
-- `GET /api/v1/health` -> used by `/dev/status` page.
-- No feature endpoints yet.
+- `GET /api/v1/health` -> `/dev/status`
+- `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`, `PATCH /api/v1/auth/password` -> `AuthContext`, `LoginPage`, `RegisterPage`, `AccountSettingsPage`
+- `GET /api/v1/profiles/me`, `PUT /api/v1/profiles/me`, `GET /api/v1/profiles/:userId` -> `ProfilePage`, `PublicProfilePage`
+- `GET /api/v1/locations/cities` -> `ProfilePage` city & locality dropdowns
 
 ## Frontend implementation status
 
-- Public layout, navigation, footer, static content pages: done.
-- Data-driven pages: not started (placeholders clearly marked).
-- Dashboards: not started.
+- Public layout, static pages, Login, Register, Public Profile, User Dashboard layout, Dashboard Overview, My Profile, Account Settings: done.
+- Browse Skills, Discover Members, My Skills, Exchanges, Admin Dashboard: planned for Phases 3–7.
 
 ## Theme implementation status
 
-- Light/dark infrastructure complete and applied to every page that exists so far (layout, navigation, footer, content pages, placeholders, dev pages, form controls, tables, alerts, empty/loading states).
-- Must be applied to each new page as it is built (all components use the shared tokens, so this is mostly automatic).
+- All Phase 1 and Phase 2 pages (including Login, Register, DashboardLayout, ProfilePage, AccountSettingsPage, PublicProfilePage) use the centralized CSS variable tokens and work in both light and dark modes.
 
 ## Next steps
 
-1. Start MySQL, set `DB_USER` / `DB_PASSWORD` in `backend/.env`, create the database.
-2. Run `npm run db:check`, `npm run db:migrate`, `npm run db:seed` and confirm the tables in Sqlectron.
-3. Begin Phase 2: auth routes, validators, auth/role middleware, AuthContext, login/register pages, profile editing, protected routes.
+1. Start local MySQL 8, set credentials in `backend/.env`, create `skill_exchange_platform`, and run `npm run db:check`, `npm run db:migrate`, `npm run db:seed`.
+2. Begin **Phase 3 — Skills and Categories**: categories API, offered & wanted skill CRUD, skill listing discovery with backend search/filtering/sorting/pagination, and frontend Browse Skills, Skill Details, and My Skills pages.
