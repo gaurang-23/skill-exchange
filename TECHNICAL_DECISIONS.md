@@ -124,19 +124,19 @@ Exchange history must never break, so:
 - Ownership checks for listings, exchanges, messages, and reviews will live in their respective services as those phases are built.
 - React route guards (`ProtectedRoute`, `AdminRoute`, `GuestOnlyRoute` in `RouteGuards.jsx`) handle navigation UX; the backend remains the real enforcement layer.
 
-## 7. Exchange workflow _(planned, Phase 5)_
+## 7. Exchange workflow (implemented, Phase 5)
 
-Allowed status transitions (validated in the exchange service):
+Allowed status transitions (enforced in `backend/services/exchangeService.js`):
 
 | From | To | Who |
 | --- | --- | --- |
 | PENDING | ACCEPTED / REJECTED | Receiver |
 | PENDING | CANCELLED | Sender |
-| ACCEPTED | IN_PROGRESS | Either participant (automatically when the first session is scheduled) |
+| ACCEPTED | IN_PROGRESS | Either participant (`START` action, or automatically when a session is scheduled) |
 | ACCEPTED / IN_PROGRESS | CANCELLED | Either participant |
-| IN_PROGRESS | COMPLETED | When both `sender_completed` and `receiver_completed` are true |
+| ACCEPTED / IN_PROGRESS | COMPLETED | When both `sender_completed` and `receiver_completed` are true (`COMPLETE` action) |
 
-References look like `SEP-2026-4F7K2Q` (prefix, year, 6 random characters), checked for uniqueness before saving. The confirmation screen clearly states "Skill Exchange - No Payment Required"; there are no prices or payment fields anywhere.
+References look like `SEP-2026-4F7K2Q` (prefix, year, 6 random characters), checked for uniqueness against MySQL before saving. The 3-step `ExchangeRequestModal` clearly states **"Skill Exchange — No Payment Required"**; there are no prices or payment fields anywhere. Notifications are automatically written to `notifications` on create, accept, reject, cancel, and completion events.
 
 ## 8. Matching algorithm (implemented, Phase 4)
 

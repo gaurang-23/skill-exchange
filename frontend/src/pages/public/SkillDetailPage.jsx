@@ -7,6 +7,7 @@ import useAuth from '../../hooks/useAuth';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
 import Alert from '../../components/ui/Alert';
+import ExchangeRequestModal from '../../components/exchanges/ExchangeRequestModal';
 import { FORMAT_LABELS, LEVEL_LABELS, SLOT_LABELS } from '../../utils/constants';
 
 export default function SkillDetailPage() {
@@ -16,6 +17,7 @@ export default function SkillDetailPage() {
   const [skill, setSkill] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -192,8 +194,8 @@ export default function SkillDetailPage() {
                   Manage in My Skills
                 </Button>
               ) : isAuthenticated ? (
-                <Button disabled className="w-full" title="Exchange request workflow is added in Phase 5">
-                  Request Skill Exchange (Phase 5)
+                <Button onClick={() => setModalOpen(true)} className="w-full">
+                  Request Skill Exchange
                 </Button>
               ) : (
                 <Button as={Link} to="/login" className="w-full">
@@ -208,6 +210,13 @@ export default function SkillDetailPage() {
           </div>
         </aside>
       </div>
+
+      <ExchangeRequestModal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        partner={owner}
+        defaultRequestedSkill={skill}
+      />
     </div>
   );
 }

@@ -3,16 +3,21 @@ import { Link, useParams } from 'react-router-dom';
 import { MapPin, Star } from 'lucide-react';
 import { fetchPublicProfile } from '../../services/profileService';
 import { getErrorMessage } from '../../services/api';
+import useAuth from '../../hooks/useAuth';
 import Spinner from '../../components/ui/Spinner';
 import Alert from '../../components/ui/Alert';
 import Button from '../../components/ui/Button';
+import ExchangeRequestModal from '../../components/exchanges/ExchangeRequestModal';
 import { FORMAT_LABELS, LEVEL_LABELS, SLOT_LABELS } from '../../utils/constants';
 
 export default function PublicProfilePage() {
   const { userId } = useParams();
+  const { user, isAuthenticated } = useAuth();
   const [member, setMember] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [selectedSkill, setSelectedSkill] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -65,40 +70,66 @@ export default function PublicProfilePage() {
     .slice(0, 2)
     .toUpperCase();
 
+  const isOwnProfile = isAuthenticated && user?.id === member.id;
+  const hasOfferedSkills = Array.isArray(member.offeredSkills) && member.offeredSkills.length > 0;
+
+  const openExchangeModal = (skill = null) => {
+    setSelectedSkill(skill);
+    setModalOpen(true);
+  };
+
   return (
     <div className="container-page py-12">
       <div className="max-w-3xl space-y-8">
-        <header className="flex flex-col gap-5 border-b border-line pb-8 sm:flex-row sm:items-center">
-          {profile.avatarUrl ? (
-            <img
-              src={profile.avatarUrl}
-              alt={member.name}
-              className="h-20 w-20 rounded-md border border-line object-cover"
-            />
-          ) : (
-            <div className="flex h-20 w-20 items-center justify-center rounded-md border border-line bg-surface-muted font-display text-2xl font-bold text-fg">
-              {initials}
-            </div>
-          )}
+        <header className="flex flex-col justify-between gap-5 border-b border-line pb-8 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+            {profile.avatarUrl ? (
+              <img
+                src={profile.avatarUrl}
+                alt={member.name}
+                className="h-20 w-20 rounded-md border border-line object-cover"
+              />
+            ) : (
+              <div className="flex h-20 w-20 items-center justify-center rounded-md border border-line bg-surface-muted font-display text-2xl font-bold text-fg">
+                {initials}
+              </div>
+            )}
 
-          <div>
-            <h1 className="font-display text-3xl font-bold">{member.name}</h1>
-            {profile.headline && <p className="mt-1 text-base text-muted">{profile.headline}</p>}
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-4 w-4" aria-hidden="true" />
-                <span>{locationText}</span>
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Star className="h-4 w-4 text-coral" aria-hidden="true" />
-                <span>
-                  {member.averageRating
-                    ? `${member.averageRating} (${member.reviewCount} reviews)`
-                    : 'No reviews yet'}
+            <div>
+              <h1 className="font-display text-3xl font-bold">{member.name}</h1>
+              {profile.headline && <p className="mt-1 text-base text-muted">{profile.headline}</p>}
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-4 w-4" aria-hidden="true" />
+                  <span>{locationText}</span>
                 </span>
-              </span>
-              <span>{member.completedExchanges || 0} completed exchanges</span>
+                <span className="inline-flex items-center gap-1">
+                  <Star className="h-4 w-4 text-coral" aria-hidden="true" />
+                  <span>
+                    {member.averageRating
+                      ? `${member.averageRating} (${member.reviewCount} reviews)`
+                      : 'No reviews yet'}
+                  </span>
+                </span>
+                <span>{member.completedExchanges || 0} completed exchanges</span>
+              </div>
             </div>
+          </div>
+
+          <div className="shrink-0">
+            {isOwnProfile ? (
+              <Button as={Link} to="/dashboard/profile" variant="secondary" size="sm">
+                Edit my profile
+              </Button>
+            ) : hasOfferedSkills ? (
+              isAuthenticated ? (
+                <Button onClick={() => openExchangeModal(null)}>Request Skill Exchange</Button>
+              ) : (
+                <Button as={Link} to="/login">
+                  Log in to request exchange
+                </Button>
+              )
+            ) : null}
           </div>
         </header>
 
@@ -193,9 +224,17 @@ export default function PublicProfilePage() {
         </section>
 
         <p className="border-t border-line pt-6 text-sm text-muted">
-          Reviews and direct exchange requests will appear here once Phases 5 and 7 are completed.
+          Member reviews from completed exchanges will appear here in Phase 7.
         </p>
       </div>
+
+      <ExchangeRequestModal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        partner={member}
+        partnerSkills={member.offeredSkills || []}
+        defaultRequestedSkill={selectedSkill}
+      />
     </div>
   );
 }

@@ -4,7 +4,7 @@ Skill Exchange Platform is a peer-to-peer web application where people teach ski
 
 The default browsing location is **Wardha, Maharashtra, India**, and the platform covers 12 cities across Maharashtra.
 
-> **Status:** Phases 1–4 (setup, authentication, profiles, skills, categories, location-based browsing, member discovery, and rule-based matching) are complete. Remaining features are built phase by phase. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the exact status.
+> **Status:** Phases 1–5 (setup, authentication, profiles, skills, categories, location-based browsing, matching, and exchange requests) are complete. Remaining features are built phase by phase. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the exact status.
 
 ---
 
@@ -197,8 +197,13 @@ Paginated lists also return `pagination: { total, page, limit, totalPages }`.
 | DELETE | `/skills/wanted/:id` | User (owner) | Remove a wanted skill | Done |
 | GET | `/users/members` | Public (optional auth) | Discover members with city, locality, category, format, search, sort & pagination | Done |
 | GET | `/users/me/matches` | User | Rule-based skill matches with plain-English explanations | Done |
+| POST | `/exchanges` | User | Create exchange request with unique reference & receiver notification | Done |
+| GET | `/exchanges` | User | List own exchanges (`bucket`: incoming/outgoing/active/completed/history/all) | Done |
+| GET | `/exchanges/stats` | User | Live counts of incoming, outgoing, active, and completed exchanges | Done |
+| GET | `/exchanges/:id` | Participant / Admin | Fetch a single exchange | Done |
+| PATCH | `/exchanges/:id/status` | Participant | Perform status action (`ACCEPT`, `REJECT`, `CANCEL`, `START`, `COMPLETE`) | Done |
 
-Endpoints for `/exchanges`, `/sessions`, `/messages`, `/reviews`, `/notifications`, `/reports` and `/admin` are added in later phases.
+Endpoints for `/sessions`, `/messages`, `/reviews`, `/notifications`, `/reports` and `/admin` are added in later phases.
 
 ## Screenshots
 

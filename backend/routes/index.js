@@ -6,11 +6,12 @@ const locationRoutes = require('./locationRoutes');
 const categoryRoutes = require('./categoryRoutes');
 const skillRoutes = require('./skillRoutes');
 const userRoutes = require('./userRoutes');
+const exchangeRoutes = require('./exchangeRoutes');
 
 const router = express.Router();
 
 // Feature routers mounted under /api/v1
-// Added in later phases: /exchanges, /sessions, /messages, /reviews,
+// Added in later phases: /sessions, /messages, /reviews,
 // /notifications, /reports, /admin
 router.use('/health', healthRoutes);
 router.use('/auth', authRoutes);
@@ -19,5 +20,6 @@ router.use('/profiles', profileRoutes);
 router.use('/locations', locationRoutes);
 router.use('/categories', categoryRoutes);
 router.use('/skills', skillRoutes);
+router.use('/exchanges', exchangeRoutes);
 
 module.exports = router;
