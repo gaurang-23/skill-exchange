@@ -1,5 +1,6 @@
 const { Op, Sequelize } = require('sequelize');
 const {
+  sequelize,
   User,
   UserProfile,
   City,
@@ -61,7 +62,7 @@ const listMembers = async (query, currentUserId = null) => {
   // Search by member name or by the title of a skill they teach
   if (query.q && query.q.trim()) {
     const term = query.q.trim();
-    const escaped = Sequelize.escape(`%${term}%`);
+    const escaped = sequelize.escape(`%${term}%`);
     andConditions.push({
       [Op.or]: [
         { name: { [Op.like]: `%${term}%` } },
