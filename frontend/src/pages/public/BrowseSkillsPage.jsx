@@ -3,8 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { fetchSkills } from '../../services/skillService';
 import { fetchCategories } from '../../services/categoryService';
-import { fetchCities } from '../../services/locationService';
 import { getErrorMessage } from '../../services/api';
+import useLocationFilter from '../../hooks/useLocationFilter';
 import SkillListItem from '../../components/skills/SkillListItem';
 import Button from '../../components/ui/Button';
 import Select from '../../components/ui/Select';
@@ -13,6 +13,7 @@ import Alert from '../../components/ui/Alert';
 import EmptyState from '../../components/ui/EmptyState';
 import Pagination from '../../components/ui/Pagination';
 import {
+  ALL_CITIES_VALUE,
   COMMON_LANGUAGES,
   EXPERIENCE_LEVEL_OPTIONS,
   SKILL_SORT_OPTIONS,
@@ -27,9 +28,11 @@ const RATING_OPTIONS = [
 
 export default function BrowseSkillsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  // The browsing city is shared app-wide (navbar selector, default Wardha)
+  const { cities, citySlug: city, selectedCity: selectedCityObj, cityLabel, isAllCities, setCity } =
+    useLocationFilter();
 
   const [categories, setCategories] = useState([]);
-  const [cities, setCities] = useState([]);
   const [skills, setSkills] = useState([]);
   const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -40,7 +43,6 @@ export default function BrowseSkillsPage() {
   const category = searchParams.get('category') || '';
   const level = searchParams.get('level') || '';
   const format = searchParams.get('format') || '';
-  const city = searchParams.get('city') || '';
   const locality = searchParams.get('locality') || '';
   const language = searchParams.get('language') || '';
   const minRating = searchParams.get('minRating') || '';
@@ -54,14 +56,36 @@ export default function BrowseSkillsPage() {
     setSearchInput(qParam);
   }, [qParam]);
 
-  // Load filter metadata (categories & cities) once from MySQL
+  // A shared link such as /skills?city=pune switches the browsing city once
+  useEffect(() => {
+    const urlCity = searchParams.get('city');
+    if (urlCity) {
+      setCity(urlCity);
+      const next = new URLSearchParams(searchParams);
+      next.delete('city');
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Clear a locality that does not belong to the newly selected city
+  useEffect(() => {
+    if (!locality || !cities.length) return;
+    const belongs = selectedCityObj?.localities?.some((l) => String(l.id) === locality);
+    if (!belongs) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('locality');
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedCityObj, cities.length]);
+
+  // Load categories once from MySQL
   useEffect(() => {
     let active = true;
-    Promise.all([fetchCategories(), fetchCities()])
-      .then(([catList, cityList]) => {
-        if (!active) return;
-        setCategories(catList);
-        setCities(cityList);
+    fetchCategories()
+      .then((catList) => {
+        if (active) setCategories(catList);
       })
       .catch(() => {
         // Main skills fetch will surface connectivity errors
@@ -130,17 +154,16 @@ export default function BrowseSkillsPage() {
   };
 
   const clearAllFilters = () => {
+    // Keeps the browsing city - that is changed with the city selector
     setSearchInput('');
     setSearchParams({});
   };
 
-  const selectedCityObj = useMemo(
-    () => cities.find((c) => c.slug === city || String(c.id) === city) || null,
-    [cities, city]
-  );
-
   const cityOptions = useMemo(
-    () => cities.map((c) => ({ value: c.slug, label: c.name })),
+    () => [
+      ...cities.map((c) => ({ value: c.slug, label: c.name })),
+      { value: ALL_CITIES_VALUE, label: 'All of Maharashtra' },
+    ],
     [cities]
   );
 
@@ -154,17 +177,16 @@ export default function BrowseSkillsPage() {
     []
   );
 
-  const hasActiveFilters = Boolean(
-    qParam || category || level || format || city || locality || language || minRating
-  );
+  const hasActiveFilters = Boolean(qParam || category || level || format || locality || language || minRating);
 
   return (
     <div className="container-page py-10">
       <header className="border-b border-line pb-6">
         <h1 className="font-display text-3xl font-bold sm:text-4xl">Browse Skills</h1>
         <p className="mt-2 max-w-2xl text-muted">
-          Find skills offered by community members. Filter by category, experience level, teaching format, language,
-          city, or rating.
+          Skills offered by members in <span className="font-medium text-fg">{cityLabel}</span>
+          {!isAllCities && includeOnline ? ', plus online-only skills from anywhere' : ''}. Filter by category, level,
+          format, language or rating.
         </p>
 
         {/* Search & sort bar */}
@@ -249,10 +271,12 @@ export default function BrowseSkillsPage() {
           <Select
             label="City"
             name="filter-city"
-            placeholder="All Maharashtra cities"
             options={cityOptions}
             value={city}
-            onChange={(e) => updateParam({ city: e.target.value, locality: '' })}
+            onChange={(e) => {
+              setCity(e.target.value);
+              updateParam({ locality: '' });
+            }}
           />
 
           {selectedCityObj && localityOptions.length > 0 && (
@@ -266,7 +290,7 @@ export default function BrowseSkillsPage() {
             />
           )}
 
-          {city && (
+          {!isAllCities && (
             <label className="flex items-start gap-2 text-sm text-muted">
               <input
                 type="checkbox"

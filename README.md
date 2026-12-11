@@ -4,7 +4,7 @@ Skill Exchange Platform is a peer-to-peer web application where people teach ski
 
 The default browsing location is **Wardha, Maharashtra, India**, and the platform covers 12 cities across Maharashtra.
 
-> **Status:** Phases 1–3 (setup, authentication, profiles, skills, and categories) are complete. Remaining features are built phase by phase. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the exact status.
+> **Status:** Phases 1–4 (setup, authentication, profiles, skills, categories, location-based browsing, member discovery, and rule-based matching) are complete. Remaining features are built phase by phase. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the exact status.
 
 ---
 
@@ -195,6 +195,8 @@ Paginated lists also return `pagination: { total, page, limit, totalPages }`.
 | POST | `/skills/wanted` | User | Add a wanted skill | Done |
 | PUT | `/skills/wanted/:id` | User (owner) | Update a wanted skill | Done |
 | DELETE | `/skills/wanted/:id` | User (owner) | Remove a wanted skill | Done |
+| GET | `/users/members` | Public (optional auth) | Discover members with city, locality, category, format, search, sort & pagination | Done |
+| GET | `/users/me/matches` | User | Rule-based skill matches with plain-English explanations | Done |
 
 Endpoints for `/exchanges`, `/sessions`, `/messages`, `/reviews`, `/notifications`, `/reports` and `/admin` are added in later phases.
 

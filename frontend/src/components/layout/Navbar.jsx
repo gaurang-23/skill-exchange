@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
+import LocationSelector from './LocationSelector';
 import Button from '../ui/Button';
 import useAuth from '../../hooks/useAuth';
 import { APP_NAME } from '../../utils/constants';
@@ -35,7 +36,7 @@ export default function Navbar() {
           {APP_NAME}
         </Link>
 
-        <div className="hidden items-center gap-6 md:flex">
+        <div className="hidden items-center gap-6 xl:flex">
           {NAV_LINKS.map((link) => (
             <NavLink key={link.to} to={link.to} className={linkClass}>
               {link.label}
@@ -43,8 +44,8 @@ export default function Navbar() {
           ))}
         </div>
 
-        <div className="hidden items-center gap-2 md:flex">
-          {/* The city selector (default: Wardha) is added here in Phase 4 */}
+        <div className="hidden items-center gap-2 xl:flex">
+          <LocationSelector className="w-52" />
           <ThemeToggle />
           {isAuthenticated ? (
             <>
@@ -72,7 +73,7 @@ export default function Navbar() {
           )}
         </div>
 
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2 xl:hidden">
           <ThemeToggle />
           <button
             type="button"
@@ -87,8 +88,9 @@ export default function Navbar() {
       </nav>
 
       {menuOpen && (
-        <div className="border-t border-line bg-surface md:hidden">
+        <div className="border-t border-line bg-surface xl:hidden">
           <div className="container-page flex flex-col gap-3 py-4">
+            <LocationSelector id="mobile-city" />
             {NAV_LINKS.map((link) => (
               <NavLink key={link.to} to={link.to} className={linkClass} onClick={() => setMenuOpen(false)}>
                 {link.label}

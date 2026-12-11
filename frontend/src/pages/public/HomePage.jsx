@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Search } from 'lucide-react';
+import { ArrowRight, MapPin, Search, Star } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import SkillListItem from '../../components/skills/SkillListItem';
+import LocationSelector from '../../components/layout/LocationSelector';
 import { fetchCategories } from '../../services/categoryService';
 import { fetchSkills } from '../../services/skillService';
+import { fetchMembers } from '../../services/memberService';
+import useLocationFilter from '../../hooks/useLocationFilter';
 import { APP_NAME } from '../../utils/constants';
 
 // Static explanation of the exchange flow (content, not data)
@@ -31,15 +34,33 @@ export default function HomePage() {
   const [query, setQuery] = useState('');
   const [categories, setCategories] = useState([]);
   const [featuredSkills, setFeaturedSkills] = useState([]);
+  const [nearbyMembers, setNearbyMembers] = useState([]);
+  const { citySlug, cityLabel, selectedCity, isAllCities } = useLocationFilter();
   const navigate = useNavigate();
 
   useEffect(() => {
     let active = true;
-    Promise.all([fetchCategories(), fetchSkills({ limit: 4, sort: 'newest' })])
-      .then(([cats, skillsRes]) => {
+    fetchCategories()
+      .then((cats) => {
+        if (active) setCategories(cats.slice(0, 10));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Skills and members for the selected browsing city (Wardha by default)
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetchSkills({ limit: 4, sort: 'newest', city: citySlug }),
+      fetchMembers({ limit: 4, city: citySlug }),
+    ])
+      .then(([skillsRes, membersRes]) => {
         if (!active) return;
-        setCategories(cats.slice(0, 10));
         setFeaturedSkills(skillsRes.skills || []);
+        setNearbyMembers(membersRes.members || []);
       })
       .catch(() => {
         // Keep the landing page usable if the backend is offline
@@ -47,7 +68,9 @@ export default function HomePage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [citySlug]);
+
+  const placeName = isAllCities ? 'Maharashtra' : selectedCity?.name || 'Wardha';
 
   const handleSearch = (event) => {
     event.preventDefault();
@@ -71,24 +94,30 @@ export default function HomePage() {
               Maharashtra.
             </p>
 
-            <form onSubmit={handleSearch} className="mt-8 flex max-w-xl flex-col gap-2 sm:flex-row" role="search">
-              <label htmlFor="hero-search" className="sr-only">
-                Search skills
-              </label>
-              <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-                <input
-                  id="hero-search"
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Try 'Spoken English', 'Guitar' or 'React'"
-                  className="form-control py-2.5 pl-9"
-                />
+            <form onSubmit={handleSearch} className="mt-8 max-w-xl space-y-2" role="search">
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <label htmlFor="hero-search" className="sr-only">
+                  Search skills
+                </label>
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+                  <input
+                    id="hero-search"
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Try 'Spoken English', 'Guitar' or 'React'"
+                    className="form-control py-2.5 pl-9"
+                  />
+                </div>
+                <Button type="submit" size="lg">
+                  Search skills
+                </Button>
               </div>
-              <Button type="submit" size="lg">
-                Search skills
-              </Button>
+              <div className="flex items-center gap-2 text-sm text-muted">
+                <span>Browsing in</span>
+                <LocationSelector id="hero-city" className="w-60" />
+              </div>
             </form>
           </div>
 
@@ -148,14 +177,17 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Recent / featured skills from MySQL */}
+      {/* Recent / featured skills for the selected city from MySQL */}
       {featuredSkills.length > 0 && (
         <section className="border-b border-line">
           <div className="container-page py-12">
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
               <div>
-                <h2 className="font-display text-2xl font-bold">Recently listed skills</h2>
-                <p className="mt-1 text-sm text-muted">Fresh skills shared by community members.</p>
+                <h2 className="font-display text-2xl font-bold">Skills in {placeName}</h2>
+                <p className="mt-1 text-sm text-muted">
+                  Active listings in {cityLabel}
+                  {!isAllCities ? ' and online-only skills available anywhere' : ''}.
+                </p>
               </div>
               <Link to="/skills" className="inline-flex items-center gap-1 text-sm font-medium no-underline">
                 View all listings <ArrowRight className="h-4 w-4" />
@@ -167,6 +199,85 @@ export default function HomePage() {
                 <SkillListItem key={skill.id} skill={skill} />
               ))}
             </div>
+          </div>
+        </section>
+      )}
+
+      {/* Members near the selected city from MySQL */}
+      {nearbyMembers.length > 0 && (
+        <section className="border-b border-line bg-surface">
+          <div className="container-page py-12">
+            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+              <div>
+                <h2 className="font-display text-2xl font-bold">Members in {placeName}</h2>
+                <p className="mt-1 text-sm text-muted">People teaching and learning in {cityLabel}.</p>
+              </div>
+              <Link to="/members" className="inline-flex items-center gap-1 text-sm font-medium no-underline">
+                Discover all members <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+
+            <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {nearbyMembers.map((member) => {
+                const profile = member.profile || {};
+                const loc = profile.city
+                  ? [profile.locality?.name, profile.city.name].filter(Boolean).join(', ')
+                  : cityLabel;
+                const initials = member.name
+                  .split(' ')
+                  .map((p) => p[0])
+                  .join('')
+                  .slice(0, 2)
+                  .toUpperCase();
+
+                return (
+                  <li key={member.id} className="border border-line bg-bg p-4">
+                    <div className="flex items-center gap-3">
+                      {profile.avatarUrl ? (
+                        <img
+                          src={profile.avatarUrl}
+                          alt={member.name}
+                          className="h-11 w-11 rounded-md border border-line object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-11 w-11 items-center justify-center rounded-md border border-line bg-surface-muted font-display text-sm font-bold">
+                          {initials}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <Link
+                          to={`/members/${member.id}`}
+                          className="block truncate font-semibold text-fg no-underline hover:text-accent"
+                        >
+                          {member.name}
+                        </Link>
+                        <p className="inline-flex items-center gap-1 text-xs text-muted">
+                          <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          <span className="truncate">{loc}</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    {member.offeredSkills?.length > 0 && (
+                      <p className="mt-3 text-xs text-muted">
+                        <span className="font-medium text-fg">Teaches:</span>{' '}
+                        {member.offeredSkills
+                          .slice(0, 2)
+                          .map((s) => s.title)
+                          .join(', ')}
+                      </p>
+                    )}
+
+                    <p className="mt-2 inline-flex items-center gap-1 text-xs text-muted">
+                      <Star className="h-3 w-3 text-coral" aria-hidden="true" />
+                      <span>
+                        {member.averageRating ? `${member.averageRating} (${member.reviewCount})` : 'New member'}
+                      </span>
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </section>
       )}

@@ -5,6 +5,7 @@ import { AdminRoute, GuestOnlyRoute, ProtectedRoute } from './components/auth/Ro
 import HomePage from './pages/public/HomePage';
 import BrowseSkillsPage from './pages/public/BrowseSkillsPage';
 import SkillDetailPage from './pages/public/SkillDetailPage';
+import DiscoverMembersPage from './pages/public/DiscoverMembersPage';
 import HowItWorksPage from './pages/public/HowItWorksPage';
 import AboutPage from './pages/public/AboutPage';
 import ContactPage from './pages/public/ContactPage';
@@ -42,16 +43,7 @@ export default function App() {
 
         <Route path="skills" element={<BrowseSkillsPage />} />
         <Route path="skills/:id" element={<SkillDetailPage />} />
-        <Route
-          path="members"
-          element={
-            <PlannedPage
-              title="Discover Members"
-              phase="Phase 4"
-              description="Member discovery with Wardha as the default city and rule-based match explanations."
-            />
-          }
-        />
+        <Route path="members" element={<DiscoverMembersPage />} />
 
         {/* Development helpers */}
         <Route path="dev/status" element={<SystemStatusPage />} />

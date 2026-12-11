@@ -58,4 +58,20 @@ const authorize = (...allowedRoles) => (req, res, next) => {
   return next();
 };
 
-module.exports = { authenticate, authorize };
+// Like authenticate, but never blocks the request. Public endpoints use it
+// to personalise results (e.g. hide yourself from Discover Members).
+const optionalAuthenticate = async (req, res, next) => {
+  const authHeader = req.headers.authorization || '';
+  if (!authHeader.startsWith('Bearer ') || !env.jwt.secret) return next();
+
+  try {
+    const payload = jwt.verify(authHeader.slice(7).trim(), env.jwt.secret);
+    const user = await User.findByPk(payload.sub);
+    if (user && user.status === 'ACTIVE') req.user = user;
+  } catch {
+    // Invalid token on a public route: continue as a guest
+  }
+  return next();
+};
+
+module.exports = { authenticate, authorize, optionalAuthenticate };

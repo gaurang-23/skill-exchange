@@ -4,6 +4,11 @@ export const APP_NAME = 'Skill Exchange Platform';
 // localStorage keys (THEME_STORAGE_KEY is also used by the inline script in index.html)
 export const THEME_STORAGE_KEY = 'sep-theme';
 export const TOKEN_STORAGE_KEY = 'sep-token';
+export const CITY_STORAGE_KEY = 'sep-city';
+
+// Default browsing location for first-time visitors
+export const DEFAULT_CITY_SLUG = 'wardha';
+export const ALL_CITIES_VALUE = 'all';
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1';
 

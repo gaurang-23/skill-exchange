@@ -138,27 +138,28 @@ Allowed status transitions (validated in the exchange service):
 
 References look like `SEP-2026-4F7K2Q` (prefix, year, 6 random characters), checked for uniqueness before saving. The confirmation screen clearly states "Skill Exchange - No Payment Required"; there are no prices or payment fields anywhere.
 
-## 8. Matching algorithm _(planned, Phase 4)_
+## 8. Matching algorithm (implemented, Phase 4)
 
-Plain JavaScript scoring over candidate listings fetched with SQL:
+Plain JavaScript scoring in `backend/services/matchService.js` over candidate listings fetched with Sequelize/MySQL (no AI or external services):
 
 | Rule | Points | Explanation shown |
 | --- | --- | --- |
-| Listing title/category matches one of my wanted skills | 40 | "Offers a skill you want to learn." |
-| They want a skill I teach | 20 | "Wants to learn a skill you offer." |
+| Listing title shares keywords with a wanted skill | 40 | "Offers a skill you want to learn (<skill>)." |
+| Listing is in a category of a wanted skill (category only) | 25 | "Teaches in a category you want to learn (<category>)." |
+| Owner wants a skill I offer (reciprocal match) | 20 | "Wants to learn a skill you offer (<skill>)." |
 | Teaching format compatible with my preference | 10 | "Offers your preferred teaching format." |
-| Same city (or listing is online) | 10 | "Available in your selected city." |
+| Same city (or listing is online) | 10 (5 for hybrid outside city) | "Available in your selected city." / "Teaches online, so distance is not a problem." |
 | Shared language | 10 | "Matches your preferred language." |
 | Overlapping availability slot | 5 | "Available at times that suit you." |
-| Average rating / completed exchanges | up to 5 | "Highly rated by other members." |
+| Average rating ≥ 4 or completed exchanges > 0 | 5 | "Highly rated by other members." / "Has completed exchanges before." |
 
-Results are sorted by score. This is described as rule-based matching, not AI.
+Results are filtered to listings that actually teach a wanted skill/category, sorted by score descending, and returned via `GET /api/v1/users/me/matches`.
 
-## 9. Location filtering _(planned, Phase 4)_
+## 9. Location filtering (implemented, Phase 4)
 
-- Cities and localities are stored in MySQL; `GET /locations/cities` returns them with Wardha marked `isDefault`.
-- A `LocationContext` stores the selected city (default Wardha) in localStorage and in the URL query (`?city=wardha&locality=...`), so it survives navigation and refresh.
-- The skills API filters by `city_id` / `locality_id` on the backend. Online listings (`teaching_format = ONLINE` or `BOTH`) can be included regardless of the selected city via an "Include online" option.
+- Cities and localities are stored in MySQL; `GET /api/v1/locations/cities` returns all 12 Maharashtra cities with Wardha marked `isDefault: true`.
+- `LocationContext` (`frontend/src/context/LocationContext.jsx`) defaults to `wardha` on first visit, persists the selection in `localStorage` (`sep-city`), and exposes `LocationSelector` in the main navigation, Home hero, and Discover Members page.
+- `BrowseSkillsPage`, `DiscoverMembersPage`, and `HomePage` pass the selected city (and optional locality) to backend APIs. Online-only listings (`teaching_format = ONLINE`) can be included regardless of selected city via the `includeOnline` option.
 
 ## 10. Image storage
 

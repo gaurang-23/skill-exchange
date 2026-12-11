@@ -5,6 +5,7 @@ const profileRoutes = require('./profileRoutes');
 const locationRoutes = require('./locationRoutes');
 const categoryRoutes = require('./categoryRoutes');
 const skillRoutes = require('./skillRoutes');
+const userRoutes = require('./userRoutes');
 
 const router = express.Router();
 
@@ -13,6 +14,7 @@ const router = express.Router();
 // /notifications, /reports, /admin
 router.use('/health', healthRoutes);
 router.use('/auth', authRoutes);
+router.use('/users', userRoutes);
 router.use('/profiles', profileRoutes);
 router.use('/locations', locationRoutes);
 router.use('/categories', categoryRoutes);

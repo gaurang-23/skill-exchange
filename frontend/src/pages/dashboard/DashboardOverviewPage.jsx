@@ -4,6 +4,7 @@ import useAuth from '../../hooks/useAuth';
 import { fetchMyOfferedSkills, fetchMyWantedSkills } from '../../services/skillService';
 import Button from '../../components/ui/Button';
 import StatusLabel from '../../components/ui/StatusLabel';
+import SuggestedMatches from '../../components/members/SuggestedMatches';
 
 export default function DashboardOverviewPage() {
   const { user } = useAuth();
@@ -89,6 +90,10 @@ export default function DashboardOverviewPage() {
             </dd>
           </div>
         </dl>
+      </section>
+
+      <section className="border border-line bg-surface p-5">
+        <SuggestedMatches limit={4} />
       </section>
 
       <section>
