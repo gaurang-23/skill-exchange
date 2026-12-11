@@ -17,8 +17,9 @@ const Select = forwardRef(function Select(
       <select
         ref={ref}
         id={selectId}
-        className={`form-control ${error ? 'border-danger' : ''}`}
+        className={`form-control ${error ? 'border-danger focus:border-danger focus:ring-danger/25' : ''}`}
         aria-invalid={error ? 'true' : 'false'}
+        aria-describedby={error ? `${selectId}-error` : undefined}
         {...props}
       >
         {placeholder && <option value="">{placeholder}</option>}
@@ -28,7 +29,11 @@ const Select = forwardRef(function Select(
           </option>
         ))}
       </select>
-      {error && <p className="form-error">{error}</p>}
+      {error && (
+        <p id={`${selectId}-error`} className="form-error">
+          {error}
+        </p>
+      )}
     </div>
   );
 });

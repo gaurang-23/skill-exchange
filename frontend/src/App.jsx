@@ -1,8 +1,10 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import PublicLayout from './layouts/PublicLayout';
 import DashboardLayout from './layouts/DashboardLayout';
-import AdminLayout from './layouts/AdminLayout';
 import { AdminRoute, GuestOnlyRoute, ProtectedRoute } from './components/auth/RouteGuards';
+import ScrollToTop from './components/layout/ScrollToTop';
+import Spinner from './components/ui/Spinner';
 import HomePage from './pages/public/HomePage';
 import BrowseSkillsPage from './pages/public/BrowseSkillsPage';
 import SkillDetailPage from './pages/public/SkillDetailPage';
@@ -22,23 +24,29 @@ import MessagesPage from './pages/dashboard/MessagesPage';
 import NotificationsPage from './pages/dashboard/NotificationsPage';
 import ReviewsPage from './pages/dashboard/ReviewsPage';
 import AccountSettingsPage from './pages/dashboard/AccountSettingsPage';
-import AdminOverviewPage from './pages/admin/AdminOverviewPage';
-import AdminUsersPage from './pages/admin/AdminUsersPage';
-import AdminCategoriesPage from './pages/admin/AdminCategoriesPage';
-import AdminSkillsPage from './pages/admin/AdminSkillsPage';
-import AdminExchangesPage from './pages/admin/AdminExchangesPage';
-import AdminReportsPage from './pages/admin/AdminReportsPage';
-import AdminReviewsPage from './pages/admin/AdminReviewsPage';
 import SystemStatusPage from './pages/dev/SystemStatusPage';
 import DesignSystemPage from './pages/dev/DesignSystemPage';
 import NotFoundPage from './pages/NotFoundPage';
 import useDocumentTitle from './hooks/useDocumentTitle';
 
+// Lazy-load the Admin workspace so regular visitors download a smaller initial bundle
+const AdminLayout = lazy(() => import('./layouts/AdminLayout'));
+const AdminOverviewPage = lazy(() => import('./pages/admin/AdminOverviewPage'));
+const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'));
+const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage'));
+const AdminSkillsPage = lazy(() => import('./pages/admin/AdminSkillsPage'));
+const AdminExchangesPage = lazy(() => import('./pages/admin/AdminExchangesPage'));
+const AdminReportsPage = lazy(() => import('./pages/admin/AdminReportsPage'));
+const AdminReviewsPage = lazy(() => import('./pages/admin/AdminReviewsPage'));
+
 export default function App() {
   useDocumentTitle();
 
   return (
-    <Routes>
+    <>
+      <ScrollToTop />
+      <Suspense fallback={<Spinner label="Loading page..." />}>
+        <Routes>
       {/* Public pages */}
       <Route element={<PublicLayout />}>
         <Route index element={<HomePage />} />
@@ -91,6 +99,8 @@ export default function App() {
           <Route path="reviews" element={<AdminReviewsPage />} />
         </Route>
       </Route>
-    </Routes>
+        </Routes>
+      </Suspense>
+    </>
   );
 }

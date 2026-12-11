@@ -4,7 +4,7 @@ Skill Exchange Platform is a peer-to-peer web application where people teach ski
 
 The default browsing location is **Wardha, Maharashtra, India**, and the platform covers 12 cities across Maharashtra.
 
-> **Status:** Phases 1–7 (core platform, authentication, profiles, skills, location-based discovery, matching, exchanges, sessions, messaging, notifications, reviews, reports, and Admin Dashboard) are complete. Phases 8–9 cover final UI polish and full seed data. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for details.
+> **Status:** All 9 development phases are complete. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the full phase breakdown and [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md) for architecture notes.
 
 ---
 
@@ -156,9 +156,23 @@ Open http://localhost:5173. The page http://localhost:5173/dev/status shows whet
 
 Not used yet. If image uploads are added in Phase 3, the private key will only live in `backend/.env` and uploads will go through the backend. Setup steps will be documented here.
 
-## Demo accounts
+## Demo accounts (development only)
 
-Demo users are created by the seeders in Phase 9. Credentials will be listed here (development only).
+After running `npm run db:migrate` and `npm run db:seed` inside `backend/`, the database contains 1 administrator, 18 regular members across all 12 Maharashtra cities (6 in Wardha), 15 skill categories, 36 offered skill listings, 26 wanted skills, 12 exchange requests, 6 sessions, 10 messages, 7 reviews, notifications, and 3 moderation reports. All passwords are stored as bcrypt hashes.
+
+| Role | Name | Email | Password | City |
+| --- | --- | --- | --- | --- |
+| ADMIN | Platform Administrator | `admin@skillexchange.local` | `Admin@123` | Wardha |
+| USER | Aarav Deshmukh | `aarav.deshmukh@example.com` | `Demo@123` | Wardha (Ramnagar) |
+| USER | Snehal Kulkarni | `snehal.kulkarni@example.com` | `Demo@123` | Wardha (Civil Lines) |
+| USER | Rohan Meshram | `rohan.meshram@example.com` | `Demo@123` | Wardha (Arvi Naka) |
+| USER | Prachi Joshi | `prachi.joshi@example.com` | `Demo@123` | Wardha (Sewagram) |
+| USER | Omkar Ingle | `omkar.ingle@example.com` | `Demo@123` | Wardha (Bachelor Road) |
+| USER | Siddharth Pande | `siddharth.pande@example.com` | `Demo@123` | Nagpur (Dharampeth) |
+
+All 18 seeded regular user accounts use the development password `Demo@123`.
+
+> **Tip:** Log in as `aarav.deshmukh@example.com` / `Demo@123` to immediately see Wardha listings, incoming & outgoing requests, active exchanges, upcoming sessions, messages, reviews, and rule-based matches. Log in as `admin@skillexchange.local` / `Admin@123` to explore the Admin Dashboard at `/admin`.
 
 ## API documentation
 

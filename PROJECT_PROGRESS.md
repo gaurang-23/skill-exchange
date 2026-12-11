@@ -4,9 +4,9 @@ _Last updated: 11 December 2026_
 
 ## Current phase
 
-**Phase 7 - Reviews and Admin Dashboard: complete.**
+**Phase 9 - Database Seed Data and Integration: complete.**
 
-Next: Phase 8 - Complete UI and Theme polish (not started).
+All 9 planned development phases are complete.
 
 ## Phase overview
 
@@ -19,55 +19,31 @@ Next: Phase 8 - Complete UI and Theme polish (not started).
 | 5 | Exchange requests, confirmation window, references, accept/reject/cancel/complete | Done |
 | 6 | Sessions, exchange messaging, notifications | Done |
 | 7 | Reviews & ratings, user reports, complete Admin Dashboard | Done |
-| 8 | Complete UI, responsiveness, states, accessibility polish | Not started |
-| 9 | Full realistic seed data and end-to-end integration verification | Not started |
+| 8 | Complete UI, responsiveness, states, accessibility, code splitting | Done |
+| 9 | Full realistic Maharashtra seed data, demo accounts, final integration verification | Done |
 
-## Completed in Phase 7
+## Completed in Phase 9
 
-- **Backend Reviews, Reports & Admin APIs:**
-  - `validators/moderationValidator.js`: validation rules for reviews, reports, categories, and report resolutions.
-  - `services/reviewService.js` + `reviewController.js` + `reviewRoutes.js`: submit review after completed exchange (participant-only, one per reviewer per exchange, notifies reviewee), public visible reviews per user, and dashboard overview (`received`, `written`, `pendingReviewExchanges`).
-  - `services/reportService.js` + `reportController.js` + `reportRoutes.js`: submit moderation reports on users, listings, or reviews.
-  - `services/adminService.js` + `adminController.js` + `adminRoutes.js`: strictly protected by `authenticate` + `authorize('ADMIN')`, providing live platform statistics from MySQL, user suspension/activation, category CRUD, skill listing moderation, exchange monitoring, report resolution with admin notes, and review visibility moderation.
-- **Frontend Reviews, Reports & Admin Dashboard:**
-  - `services/reviewService.js`, `services/reportService.js`, `services/adminService.js`.
-  - `pages/dashboard/ReviewsPage.jsx` (`/dashboard/reviews`) + `components/ui/ReportModal.jsx`.
-  - Updated `PublicProfilePage` to display live member reviews and a Report member action; updated `SkillDetailPage` with Report listing; updated `ExchangesPage` with "Leave a Review" on completed exchanges; added Reviews to `DashboardLayout`.
-  - Built `layouts/AdminLayout.jsx` and all 7 Admin pages under `/admin/*`: `AdminOverviewPage`, `AdminUsersPage`, `AdminCategoriesPage`, `AdminSkillsPage`, `AdminExchangesPage`, `AdminReportsPage`, `AdminReviewsPage`.
-- Verified backend modules load cleanly and frontend production build (`npm run build`) succeeds.
+- Created repeatable demo seeder `backend/seeders/03-demo-users-and-skills.js`:
+  - 1 Admin account (`admin@skillexchange.local`) + 18 regular users with realistic Indian names and bcrypt-hashed passwords.
+  - Wardha is the primary hub (6 users, 12 offered skills across Ramnagar, Civil Lines, Arvi Naka, Sewagram, Bachelor Road, Sindi Meghe), plus 12 more users covering all other 11 Maharashtra cities (Nagpur, Amravati, Pune, Mumbai, Thane, Nashik, Chhatrapati Sambhajinagar, Kolhapur, Solapur, Akola, Yavatmal).
+  - 36 offered skill listings (mix of Online, In-person, Both; Beginner to Expert; Marathi, Hindi, English) and 26 wanted skill entries designed to trigger realistic two-way matches.
+- Created repeatable demo seeder `backend/seeders/04-demo-exchanges-and-activity.js`:
+  - 12 exchange requests across all statuses (`COMPLETED`, `IN_PROGRESS`, `ACCEPTED`, `PENDING`, `REJECTED`, `CANCELLED`) with unique references (`SEP-2026-DEMO01` .. `SEP-2026-DEMO12`).
+  - 6 learning sessions (past completed + upcoming scheduled), 10 exchange messages, 7 reviews on completed exchanges, notifications, and 3 admin moderation reports (`OPEN` & `RESOLVED`).
+- Documented development-only demo credentials in `README.md`.
+- Verified all 4 seeders load cleanly, backend Express app loads cleanly, and frontend production build succeeds with zero warnings.
 
-## Pending features
+## Database & seed data status
 
-- Phase 8: Responsive, light/dark theme, loading/empty/error states, form validation, and accessibility polish across all pages.
-- Phase 9: Complete realistic Maharashtra-focused dummy seeders (admin + 15–20 users, 30–40 offered skills, 20–30 wanted skills, 10–15 exchanges, sessions, messages, reviews, notifications, reports) and final integration verification.
+- **Migrations (13):** `01-create-cities.js` through `13-create-reports.js`.
+- **Seeders (4, repeatable):**
+  - `01-cities-and-localities.js` (12 Maharashtra cities, Wardha default, 77 localities)
+  - `02-skill-categories.js` (15 skill categories)
+  - `03-demo-users-and-skills.js` (1 admin, 18 users, 36 offered skills, 26 wanted skills)
+  - `04-demo-exchanges-and-activity.js` (12 exchanges, 6 sessions, 10 messages, 7 reviews, notifications, 3 reports)
+- Run `npm run db:migrate && npm run db:seed` inside `backend/` against your local MySQL `skill_exchange_platform` database to populate everything.
 
 ## Known issues
 
-- None currently blocking.
-
-## Database status
-
-- Schema across 13 migrations (`01-create-cities.js` through `13-create-reports.js`); all tables are now actively used by the application.
-
-## Seed data status
-
-- Reference seeders ready (`01-cities-and-localities.js`, `02-skill-categories.js`).
-- Full realistic demo dataset is scheduled for Phase 9.
-
-## API integration status
-
-- Every planned API group (`/health`, `/auth`, `/users`, `/profiles`, `/locations`, `/categories`, `/skills`, `/exchanges`, `/sessions`, `/messages`, `/notifications`, `/reviews`, `/reports`, `/admin`) is implemented and integrated with React.
-
-## Frontend implementation status
-
-- All Public pages, User Dashboard pages, and Admin Dashboard pages are implemented. No placeholder pages remain in routing.
-
-## Theme implementation status
-
-- All Public, User Dashboard, and Admin Dashboard pages use centralized CSS tokens and support light and dark mode.
-
-## Next steps
-
-Begin **Phase 8 — Complete UI and Theme**:
-1. Audit every page, modal, form, table, and navigation/sidebar for responsive layout, light/dark contrast, keyboard accessibility, and loading/empty/error states.
-2. Remove any unused scaffolding (such as the now-unused `PlannedPage.jsx` if no longer referenced) and refine spacing, focus states, and form feedback.
+- Automated tests are intentionally not included (per project scope). Manual verification of the seeded flows in the browser is recommended once `npm run db:seed` is run against your local MySQL server.
