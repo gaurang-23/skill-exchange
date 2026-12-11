@@ -12,6 +12,7 @@ import {
   Repeat,
   Settings,
   Shield,
+  Star,
   User,
   X,
 } from 'lucide-react';
@@ -28,6 +29,7 @@ const SIDEBAR_LINKS = [
   { to: '/dashboard/sessions', label: 'Sessions', icon: Calendar },
   { to: '/dashboard/messages', label: 'Messages', icon: MessageSquare },
   { to: '/dashboard/notifications', label: 'Notifications', icon: Bell, showUnread: true },
+  { to: '/dashboard/reviews', label: 'Reviews', icon: Star },
   { to: '/dashboard/settings', label: 'Account Settings', icon: Settings },
 ];
 

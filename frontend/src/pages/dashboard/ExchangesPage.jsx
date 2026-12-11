@@ -224,6 +224,12 @@ export default function ExchangesPage() {
                       </Button>
                     )}
 
+                    {ex.status === 'COMPLETED' && (
+                      <Button as={Link} to="/dashboard/reviews" size="sm" variant="secondary">
+                        Leave a Review
+                      </Button>
+                    )}
+
                     {['ACCEPTED', 'IN_PROGRESS'].includes(ex.status) && (
                       <>
                         <Button

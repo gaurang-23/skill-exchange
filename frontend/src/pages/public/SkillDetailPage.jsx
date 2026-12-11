@@ -8,6 +8,7 @@ import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
 import Alert from '../../components/ui/Alert';
 import ExchangeRequestModal from '../../components/exchanges/ExchangeRequestModal';
+import ReportModal from '../../components/ui/ReportModal';
 import { FORMAT_LABELS, LEVEL_LABELS, SLOT_LABELS } from '../../utils/constants';
 
 export default function SkillDetailPage() {
@@ -18,6 +19,7 @@ export default function SkillDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -206,6 +208,16 @@ export default function SkillDetailPage() {
               <Button as={Link} to={`/members/${owner?.id}`} variant="secondary" className="w-full">
                 View full profile
               </Button>
+
+              {isAuthenticated && !isOwnListing && (
+                <button
+                  type="button"
+                  onClick={() => setReportOpen(true)}
+                  className="mt-2 block w-full text-center text-xs text-muted hover:text-danger hover:underline"
+                >
+                  Report this listing
+                </button>
+              )}
             </div>
           </div>
         </aside>
@@ -216,6 +228,13 @@ export default function SkillDetailPage() {
         onClose={() => setModalOpen(false)}
         partner={owner}
         defaultRequestedSkill={skill}
+      />
+
+      <ReportModal
+        isOpen={reportOpen}
+        onClose={() => setReportOpen(false)}
+        title="Report skill listing"
+        target={{ skillListingId: skill.id, reportedUserId: owner?.id }}
       />
     </div>
   );

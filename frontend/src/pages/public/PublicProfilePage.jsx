@@ -2,21 +2,25 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MapPin, Star } from 'lucide-react';
 import { fetchPublicProfile } from '../../services/profileService';
+import { fetchUserReviews } from '../../services/reviewService';
 import { getErrorMessage } from '../../services/api';
 import useAuth from '../../hooks/useAuth';
 import Spinner from '../../components/ui/Spinner';
 import Alert from '../../components/ui/Alert';
 import Button from '../../components/ui/Button';
 import ExchangeRequestModal from '../../components/exchanges/ExchangeRequestModal';
+import ReportModal from '../../components/ui/ReportModal';
 import { FORMAT_LABELS, LEVEL_LABELS, SLOT_LABELS } from '../../utils/constants';
 
 export default function PublicProfilePage() {
   const { userId } = useParams();
   const { user, isAuthenticated } = useAuth();
   const [member, setMember] = useState(null);
+  const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [selectedSkill, setSelectedSkill] = useState(null);
 
   useEffect(() => {
@@ -25,8 +29,14 @@ export default function PublicProfilePage() {
       setLoading(true);
       setError('');
       try {
-        const data = await fetchPublicProfile(userId);
-        if (active) setMember(data);
+        const [profileData, reviewList] = await Promise.all([
+          fetchPublicProfile(userId),
+          fetchUserReviews(userId).catch(() => []),
+        ]);
+        if (active) {
+          setMember(profileData);
+          setReviews(reviewList);
+        }
       } catch (err) {
         if (active) setError(getErrorMessage(err));
       } finally {
@@ -223,9 +233,48 @@ export default function PublicProfilePage() {
           )}
         </section>
 
-        <p className="border-t border-line pt-6 text-sm text-muted">
-          Member reviews from completed exchanges will appear here in Phase 7.
-        </p>
+        {/* Reviews */}
+        <section>
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">
+            Reviews ({reviews.length})
+          </h2>
+          {reviews.length > 0 ? (
+            <ul className="mt-3 divide-y divide-line border-y border-line bg-surface">
+              {reviews.map((rev) => (
+                <li key={rev.id} className="px-4 py-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <Link to={`/members/${rev.reviewer?.id}`} className="font-semibold text-fg hover:text-accent">
+                      {rev.reviewer?.name}
+                    </Link>
+                    <span className="inline-flex items-center gap-1 font-semibold text-fg">
+                      <Star className="h-3.5 w-3.5 text-coral" aria-hidden="true" />
+                      {rev.rating} / 5
+                    </span>
+                  </div>
+                  {rev.comment && <p className="mt-1.5 text-sm text-fg">{rev.comment}</p>}
+                  <p className="mt-1.5 text-xs text-muted">
+                    {rev.exchange?.requestedSkill?.title ? `${rev.exchange.requestedSkill.title} · ` : ''}
+                    {new Date(rev.createdAt).toLocaleDateString('en-IN')}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-sm text-muted">No reviews yet.</p>
+          )}
+        </section>
+
+        {isAuthenticated && !isOwnProfile && (
+          <div className="border-t border-line pt-4">
+            <button
+              type="button"
+              onClick={() => setReportOpen(true)}
+              className="text-xs text-muted hover:text-danger hover:underline"
+            >
+              Report this member
+            </button>
+          </div>
+        )}
       </div>
 
       <ExchangeRequestModal
@@ -234,6 +283,13 @@ export default function PublicProfilePage() {
         partner={member}
         partnerSkills={member.offeredSkills || []}
         defaultRequestedSkill={selectedSkill}
+      />
+
+      <ReportModal
+        isOpen={reportOpen}
+        onClose={() => setReportOpen(false)}
+        title={`Report ${member.name}`}
+        target={{ reportedUserId: member.id }}
       />
     </div>
   );

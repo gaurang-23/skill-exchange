@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import PublicLayout from './layouts/PublicLayout';
 import DashboardLayout from './layouts/DashboardLayout';
+import AdminLayout from './layouts/AdminLayout';
 import { AdminRoute, GuestOnlyRoute, ProtectedRoute } from './components/auth/RouteGuards';
 import HomePage from './pages/public/HomePage';
 import BrowseSkillsPage from './pages/public/BrowseSkillsPage';
@@ -10,7 +11,6 @@ import HowItWorksPage from './pages/public/HowItWorksPage';
 import AboutPage from './pages/public/AboutPage';
 import ContactPage from './pages/public/ContactPage';
 import PublicProfilePage from './pages/public/PublicProfilePage';
-import PlannedPage from './pages/public/PlannedPage';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import DashboardOverviewPage from './pages/dashboard/DashboardOverviewPage';
@@ -20,7 +20,15 @@ import ExchangesPage from './pages/dashboard/ExchangesPage';
 import SessionsPage from './pages/dashboard/SessionsPage';
 import MessagesPage from './pages/dashboard/MessagesPage';
 import NotificationsPage from './pages/dashboard/NotificationsPage';
+import ReviewsPage from './pages/dashboard/ReviewsPage';
 import AccountSettingsPage from './pages/dashboard/AccountSettingsPage';
+import AdminOverviewPage from './pages/admin/AdminOverviewPage';
+import AdminUsersPage from './pages/admin/AdminUsersPage';
+import AdminCategoriesPage from './pages/admin/AdminCategoriesPage';
+import AdminSkillsPage from './pages/admin/AdminSkillsPage';
+import AdminExchangesPage from './pages/admin/AdminExchangesPage';
+import AdminReportsPage from './pages/admin/AdminReportsPage';
+import AdminReviewsPage from './pages/admin/AdminReviewsPage';
 import SystemStatusPage from './pages/dev/SystemStatusPage';
 import DesignSystemPage from './pages/dev/DesignSystemPage';
 import NotFoundPage from './pages/NotFoundPage';
@@ -66,23 +74,21 @@ export default function App() {
           <Route path="sessions" element={<SessionsPage />} />
           <Route path="messages" element={<MessagesPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="reviews" element={<ReviewsPage />} />
           <Route path="settings" element={<AccountSettingsPage />} />
         </Route>
       </Route>
 
-      {/* Protected admin workspace (built in Phase 7) */}
+      {/* Protected admin workspace */}
       <Route element={<AdminRoute />}>
-        <Route path="admin" element={<PublicLayout />}>
-          <Route
-            index
-            element={
-              <PlannedPage
-                title="Admin Dashboard"
-                phase="Phase 7"
-                description="Platform statistics, user management, skill moderation, categories, exchanges and reports."
-              />
-            }
-          />
+        <Route path="admin" element={<AdminLayout />}>
+          <Route index element={<AdminOverviewPage />} />
+          <Route path="users" element={<AdminUsersPage />} />
+          <Route path="categories" element={<AdminCategoriesPage />} />
+          <Route path="skills" element={<AdminSkillsPage />} />
+          <Route path="exchanges" element={<AdminExchangesPage />} />
+          <Route path="reports" element={<AdminReportsPage />} />
+          <Route path="reviews" element={<AdminReviewsPage />} />
         </Route>
       </Route>
     </Routes>

@@ -4,7 +4,7 @@ Skill Exchange Platform is a peer-to-peer web application where people teach ski
 
 The default browsing location is **Wardha, Maharashtra, India**, and the platform covers 12 cities across Maharashtra.
 
-> **Status:** Phases 1–6 (setup, authentication, profiles, skills, categories, location-based browsing, matching, exchange requests, sessions, messaging, and notifications) are complete. Remaining features are built phase by phase. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the exact status.
+> **Status:** Phases 1–7 (core platform, authentication, profiles, skills, location-based discovery, matching, exchanges, sessions, messaging, notifications, reviews, reports, and Admin Dashboard) are complete. Phases 8–9 cover final UI polish and full seed data. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for details.
 
 ---
 
@@ -212,8 +212,17 @@ Paginated lists also return `pagination: { total, page, limit, totalPages }`.
 | PATCH | `/notifications/read-all` | User | Mark all notifications as read | Done |
 | PATCH | `/notifications/:id/read` | User | Mark a notification as read | Done |
 | DELETE | `/notifications/:id` | User | Delete a notification | Done |
-
-Endpoints for `/reviews`, `/reports` and `/admin` are added in Phase 7.
+| POST | `/reviews` | Participant | Submit a review (1–5) after a completed exchange | Done |
+| GET | `/reviews/me` | User | Fetch received, written, and pending-review exchanges | Done |
+| GET | `/reviews/user/:userId` | Public | List visible reviews for a member | Done |
+| POST | `/reports` | User | Submit a moderation report | Done |
+| GET | `/admin/stats` | Admin | Live platform statistics from MySQL | Done |
+| GET / PATCH | `/admin/users`, `/admin/users/:id/status` | Admin | List/search users, suspend or activate accounts | Done |
+| GET / POST / PUT / PATCH | `/admin/categories`, `/admin/categories/:id` | Admin | Manage skill categories | Done |
+| GET / PATCH | `/admin/skills`, `/admin/skills/:id/status` | Admin | Moderate skill listings | Done |
+| GET | `/admin/exchanges` | Admin | Monitor all exchanges | Done |
+| GET / PATCH | `/admin/reports`, `/admin/reports/:id` | Admin | Review and resolve/dismiss reports | Done |
+| GET / PATCH | `/admin/reviews`, `/admin/reviews/:id/status` | Admin | Hide or restore reviews | Done |
 
 ## Screenshots
 
