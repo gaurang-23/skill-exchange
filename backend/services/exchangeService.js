@@ -339,9 +339,11 @@ const updateExchangeStatus = async (exchangeId, userId, action) => {
   return ExchangeRequest.findByPk(exchange.id, { include: EXCHANGE_INCLUDES });
 };
 
+const { countUpcomingSessions } = require('./sessionService');
+
 // Real counts for the User Dashboard overview (never hardcoded)
 const getMyExchangeStats = async (userId) => {
-  const [incomingPending, outgoingPending, activeCount, completedCount] = await Promise.all([
+  const [incomingPending, outgoingPending, activeCount, completedCount, upcomingSessions] = await Promise.all([
     ExchangeRequest.count({ where: { receiverId: userId, status: 'PENDING' } }),
     ExchangeRequest.count({ where: { senderId: userId, status: 'PENDING' } }),
     ExchangeRequest.count({
@@ -356,6 +358,7 @@ const getMyExchangeStats = async (userId) => {
         status: 'COMPLETED',
       },
     }),
+    countUpcomingSessions(userId),
   ]);
 
   return {
@@ -363,6 +366,7 @@ const getMyExchangeStats = async (userId) => {
     outgoingPending,
     activeCount,
     completedCount,
+    upcomingSessions,
   };
 };
 

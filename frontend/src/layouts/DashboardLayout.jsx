@@ -1,11 +1,14 @@
-import { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
+  Bell,
   BookOpen,
+  Calendar,
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquare,
   Repeat,
   Settings,
   Shield,
@@ -13,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import useAuth from '../hooks/useAuth';
+import { fetchMyNotifications } from '../services/notificationService';
 import ThemeToggle from '../components/layout/ThemeToggle';
 import { APP_NAME } from '../utils/constants';
 
@@ -21,6 +25,9 @@ const SIDEBAR_LINKS = [
   { to: '/dashboard/profile', label: 'My Profile', icon: User },
   { to: '/dashboard/skills', label: 'My Skills', icon: BookOpen },
   { to: '/dashboard/exchanges', label: 'Exchanges', icon: Repeat },
+  { to: '/dashboard/sessions', label: 'Sessions', icon: Calendar },
+  { to: '/dashboard/messages', label: 'Messages', icon: MessageSquare },
+  { to: '/dashboard/notifications', label: 'Notifications', icon: Bell, showUnread: true },
   { to: '/dashboard/settings', label: 'Account Settings', icon: Settings },
 ];
 
@@ -32,7 +39,21 @@ const navLinkClass = ({ isActive }) =>
 export default function DashboardLayout() {
   const { user, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    fetchMyNotifications(1)
+      .then((data) => {
+        if (active) setUnreadCount(data.unreadCount || 0);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [location.pathname]);
 
   const handleLogout = async () => {
     await logout();
@@ -60,7 +81,10 @@ export default function DashboardLayout() {
               onClick={() => setDrawerOpen(false)}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{item.label}</span>
+              <span className="flex-1">{item.label}</span>
+              {item.showUnread && unreadCount > 0 && (
+                <span className="text-xs font-semibold text-accent">{unreadCount}</span>
+              )}
             </NavLink>
           );
         })}

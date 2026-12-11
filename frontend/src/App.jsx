@@ -17,6 +17,9 @@ import DashboardOverviewPage from './pages/dashboard/DashboardOverviewPage';
 import ProfilePage from './pages/dashboard/ProfilePage';
 import MySkillsPage from './pages/dashboard/MySkillsPage';
 import ExchangesPage from './pages/dashboard/ExchangesPage';
+import SessionsPage from './pages/dashboard/SessionsPage';
+import MessagesPage from './pages/dashboard/MessagesPage';
+import NotificationsPage from './pages/dashboard/NotificationsPage';
 import AccountSettingsPage from './pages/dashboard/AccountSettingsPage';
 import SystemStatusPage from './pages/dev/SystemStatusPage';
 import DesignSystemPage from './pages/dev/DesignSystemPage';
@@ -60,6 +63,9 @@ export default function App() {
           <Route path="profile" element={<ProfilePage />} />
           <Route path="skills" element={<MySkillsPage />} />
           <Route path="exchanges" element={<ExchangesPage />} />
+          <Route path="sessions" element={<SessionsPage />} />
+          <Route path="messages" element={<MessagesPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
           <Route path="settings" element={<AccountSettingsPage />} />
         </Route>
       </Route>

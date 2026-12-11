@@ -227,6 +227,22 @@ export default function ExchangesPage() {
                     {['ACCEPTED', 'IN_PROGRESS'].includes(ex.status) && (
                       <>
                         <Button
+                          as={Link}
+                          to={`/dashboard/sessions?exchangeId=${ex.id}`}
+                          size="sm"
+                          variant="secondary"
+                        >
+                          Schedule Session
+                        </Button>
+                        <Button
+                          as={Link}
+                          to={`/dashboard/messages?exchangeId=${ex.id}`}
+                          size="sm"
+                          variant="secondary"
+                        >
+                          Message
+                        </Button>
+                        <Button
                           size="sm"
                           loading={isBusy}
                           disabled={myCompleted}

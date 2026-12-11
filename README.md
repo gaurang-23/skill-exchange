@@ -4,7 +4,7 @@ Skill Exchange Platform is a peer-to-peer web application where people teach ski
 
 The default browsing location is **Wardha, Maharashtra, India**, and the platform covers 12 cities across Maharashtra.
 
-> **Status:** Phases 1–5 (setup, authentication, profiles, skills, categories, location-based browsing, matching, and exchange requests) are complete. Remaining features are built phase by phase. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the exact status.
+> **Status:** Phases 1–6 (setup, authentication, profiles, skills, categories, location-based browsing, matching, exchange requests, sessions, messaging, and notifications) are complete. Remaining features are built phase by phase. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the exact status.
 
 ---
 
@@ -202,8 +202,18 @@ Paginated lists also return `pagination: { total, page, limit, totalPages }`.
 | GET | `/exchanges/stats` | User | Live counts of incoming, outgoing, active, and completed exchanges | Done |
 | GET | `/exchanges/:id` | Participant / Admin | Fetch a single exchange | Done |
 | PATCH | `/exchanges/:id/status` | Participant | Perform status action (`ACCEPT`, `REJECT`, `CANCEL`, `START`, `COMPLETE`) | Done |
+| GET | `/sessions` | User | List scheduled sessions across own exchanges | Done |
+| POST | `/sessions` | Participant | Schedule a learning session on an active exchange | Done |
+| PATCH | `/sessions/:id/status` | Participant | Mark a scheduled session `COMPLETED` or `CANCELLED` | Done |
+| GET | `/messages/conversations` | User | List exchange conversations with last message & unread count | Done |
+| GET | `/messages/exchange/:exchangeId` | Participant | Fetch chronological messages for an exchange (marks incoming read) | Done |
+| POST | `/messages/exchange/:exchangeId` | Participant | Send a message in an exchange | Done |
+| GET | `/notifications` | User | List notifications and unread count | Done |
+| PATCH | `/notifications/read-all` | User | Mark all notifications as read | Done |
+| PATCH | `/notifications/:id/read` | User | Mark a notification as read | Done |
+| DELETE | `/notifications/:id` | User | Delete a notification | Done |
 
-Endpoints for `/sessions`, `/messages`, `/reviews`, `/notifications`, `/reports` and `/admin` are added in later phases.
+Endpoints for `/reviews`, `/reports` and `/admin` are added in Phase 7.
 
 ## Screenshots
 

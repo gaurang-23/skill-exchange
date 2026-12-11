@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import useAuth from '../../hooks/useAuth';
 import { fetchMyOfferedSkills, fetchMyWantedSkills } from '../../services/skillService';
 import { fetchMyExchangeStats } from '../../services/exchangeService';
+import { fetchMyNotifications } from '../../services/notificationService';
 import Button from '../../components/ui/Button';
 import StatusLabel from '../../components/ui/StatusLabel';
 import SuggestedMatches from '../../components/members/SuggestedMatches';
@@ -10,6 +11,7 @@ import SuggestedMatches from '../../components/members/SuggestedMatches';
 export default function DashboardOverviewPage() {
   const { user } = useAuth();
   const profile = user?.profile;
+  const [recentActivity, setRecentActivity] = useState([]);
   const [stats, setStats] = useState({
     offered: 0,
     wanted: 0,
@@ -17,13 +19,19 @@ export default function DashboardOverviewPage() {
     outgoingPending: 0,
     activeCount: 0,
     completedCount: 0,
+    upcomingSessions: 0,
     loaded: false,
   });
 
   useEffect(() => {
     let active = true;
-    Promise.all([fetchMyOfferedSkills(), fetchMyWantedSkills(), fetchMyExchangeStats()])
-      .then(([offered, wanted, exStats]) => {
+    Promise.all([
+      fetchMyOfferedSkills(),
+      fetchMyWantedSkills(),
+      fetchMyExchangeStats(),
+      fetchMyNotifications(5),
+    ])
+      .then(([offered, wanted, exStats, notifData]) => {
         if (active) {
           setStats({
             offered: offered.length,
@@ -32,8 +40,10 @@ export default function DashboardOverviewPage() {
             outgoingPending: exStats.outgoingPending || 0,
             activeCount: exStats.activeCount || 0,
             completedCount: exStats.completedCount || 0,
+            upcomingSessions: exStats.upcomingSessions || 0,
             loaded: true,
           });
+          setRecentActivity(notifData.notifications || []);
         }
       })
       .catch(() => {
@@ -74,7 +84,7 @@ export default function DashboardOverviewPage() {
       {/* Database-driven stats summary */}
       <section>
         <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">Overview</h2>
-        <div className="mt-3 grid grid-cols-2 divide-x divide-y divide-line border border-line bg-surface sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0">
+        <div className="mt-3 grid grid-cols-2 divide-x divide-y divide-line border border-line bg-surface sm:grid-cols-4 lg:grid-cols-7 lg:divide-y-0">
           <Link to="/dashboard/skills" className="block p-4 text-fg no-underline hover:bg-surface-muted">
             <p className="text-xs text-muted">Skills offered</p>
             <p className="mt-1 font-display text-2xl font-bold">{stats.loaded ? stats.offered : '—'}</p>
@@ -84,16 +94,20 @@ export default function DashboardOverviewPage() {
             <p className="mt-1 font-display text-2xl font-bold">{stats.loaded ? stats.wanted : '—'}</p>
           </Link>
           <Link to="/dashboard/exchanges?tab=incoming" className="block p-4 text-fg no-underline hover:bg-surface-muted">
-            <p className="text-xs text-muted">Incoming requests</p>
+            <p className="text-xs text-muted">Incoming</p>
             <p className="mt-1 font-display text-2xl font-bold">{stats.loaded ? stats.incomingPending : '—'}</p>
           </Link>
           <Link to="/dashboard/exchanges?tab=outgoing" className="block p-4 text-fg no-underline hover:bg-surface-muted">
-            <p className="text-xs text-muted">Outgoing requests</p>
+            <p className="text-xs text-muted">Outgoing</p>
             <p className="mt-1 font-display text-2xl font-bold">{stats.loaded ? stats.outgoingPending : '—'}</p>
           </Link>
           <Link to="/dashboard/exchanges?tab=active" className="block p-4 text-fg no-underline hover:bg-surface-muted">
-            <p className="text-xs text-muted">Active exchanges</p>
+            <p className="text-xs text-muted">Active</p>
             <p className="mt-1 font-display text-2xl font-bold">{stats.loaded ? stats.activeCount : '—'}</p>
+          </Link>
+          <Link to="/dashboard/sessions" className="block p-4 text-fg no-underline hover:bg-surface-muted">
+            <p className="text-xs text-muted">Upcoming sessions</p>
+            <p className="mt-1 font-display text-2xl font-bold">{stats.loaded ? stats.upcomingSessions : '—'}</p>
           </Link>
           <Link to="/dashboard/exchanges?tab=completed" className="block p-4 text-fg no-underline hover:bg-surface-muted">
             <p className="text-xs text-muted">Completed</p>
@@ -101,6 +115,30 @@ export default function DashboardOverviewPage() {
           </Link>
         </div>
       </section>
+
+      {recentActivity.length > 0 && (
+        <section>
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">Recent activity</h2>
+            <Link to="/dashboard/notifications" className="text-xs font-medium">
+              View all
+            </Link>
+          </div>
+          <ul className="mt-3 divide-y divide-line border border-line bg-surface text-sm">
+            {recentActivity.map((item) => (
+              <li key={item.id} className="flex items-start justify-between gap-4 px-4 py-3">
+                <div>
+                  <p className="font-medium text-fg">{item.title}</p>
+                  <p className="text-xs text-muted">{item.message}</p>
+                </div>
+                <span className="shrink-0 text-xs text-muted">
+                  {new Date(item.createdAt).toLocaleDateString('en-IN')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section>
         <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">Account summary</h2>

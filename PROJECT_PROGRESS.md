@@ -4,9 +4,9 @@ _Last updated: 11 December 2026_
 
 ## Current phase
 
-**Phase 5 - Exchange Requests: complete.**
+**Phase 6 - Sessions, Messaging and Notifications: complete.**
 
-Next: Phase 6 - Sessions, Messaging and Notifications (not started).
+Next: Phase 7 - Reviews and Admin Dashboard (not started).
 
 ## Phase overview
 
@@ -17,35 +17,30 @@ Next: Phase 6 - Sessions, Messaging and Notifications (not started).
 | 3 | Categories, offered/wanted skills, skill CRUD, discovery, backend search/filter/sort/pagination | Done |
 | 4 | Wardha default location, city/locality selection, member discovery, rule-based matching | Done |
 | 5 | Exchange requests, confirmation window, references, accept/reject/cancel/complete | Done |
-| 6 | Sessions, messaging, notifications | Not started |
+| 6 | Sessions, exchange messaging, notifications | Done |
 | 7 | Reviews, admin dashboard | Not started |
 | 8 | Complete UI, responsiveness, states, accessibility | Not started |
 | 9 | Full seed data, integration across all pages | Not started |
 
-## Completed in Phase 5
+## Completed in Phase 6
 
-- **Backend exchange workflow (`/api/v1/exchanges`):**
-  - `validators/exchangeValidator.js`: validates exchange creation and status actions (`ACCEPT`, `REJECT`, `CANCEL`, `START`, `COMPLETE`).
-  - `services/exchangeService.js`:
-    - Generates unique references (`SEP-YYYY-XXXXXX`) checked against MySQL.
-    - Prevents requesting own skills and prevents duplicate pending requests for the same skill.
-    - Enforces participant-only access and strict status transitions (`PENDING -> ACCEPTED/REJECTED/CANCELLED`, `ACCEPTED -> IN_PROGRESS/CANCELLED`, dual confirmation `senderCompleted && receiverCompleted -> COMPLETED`).
-    - Automatically creates `Notification` rows for new requests, acceptances, rejections, cancellations, and completion events.
-    - `getMyExchangeStats`: returns live database counts for incoming, outgoing, active, and completed exchanges.
-  - `controllers/exchangeController.js` & `routes/exchangeRoutes.js` mounted under `/api/v1/exchanges`.
-- **Frontend exchange confirmation window & management:**
-  - `services/exchangeService.js`.
-  - `components/exchanges/ExchangeRequestModal.jsx`: 3-step non-monetary workflow (Request details -> Confirmation window displaying partner details, skills, format, location, schedule, message, and **"Skill Exchange — No Payment Required"** banner -> Submitted confirmation screen with unique reference and `PENDING` status). No payment gateways, no prices, no browser alerts.
-  - Wired `ExchangeRequestModal` into `SkillDetailPage` and `PublicProfilePage`.
-  - `pages/dashboard/ExchangesPage.jsx` (`/dashboard/exchanges`): tabbed management for Incoming Requests, Outgoing Requests, Active Exchanges, Completed, and Declined & Cancelled with live counts and status actions.
-  - Updated `DashboardOverviewPage.jsx` with a 6-metric database-driven overview bar (skills offered, skills wanted, incoming requests, outgoing requests, active exchanges, completed exchanges).
+- **Backend APIs (`/api/v1/sessions`, `/api/v1/messages`, `/api/v1/notifications`):**
+  - `validators/communicationValidator.js`: validates session dates, start/end times (`endTime > startTime`), format, status transitions, and message bodies.
+  - `services/sessionService.js` + `sessionController.js` + `sessionRoutes.js`: schedule sessions on `ACCEPTED`/`IN_PROGRESS` exchanges (auto-moves `ACCEPTED` to `IN_PROGRESS`), list own sessions, update session status (`COMPLETED`/`CANCELLED`), notify partner, and compute `upcomingSessions` count for the dashboard.
+  - `services/messageService.js` + `messageController.js` + `messageRoutes.js`: REST-based exchange messaging with strict participant-only authorization, conversation list with unread counts, chronological message threads that mark incoming messages read, and notifications on new messages.
+  - `services/notificationService.js` + `notificationController.js` + `notificationRoutes.js`: list notifications with unread count, mark single/all as read, delete notification (strictly owner-scoped).
+- **Frontend Dashboard Pages & Integration:**
+  - `services/sessionService.js`, `services/messageService.js`, `services/notificationService.js`.
+  - `pages/dashboard/SessionsPage.jsx` (`/dashboard/sessions`): schedule sessions for active exchanges, view sessions table, mark Completed or Cancelled.
+  - `pages/dashboard/MessagesPage.jsx` (`/dashboard/messages`): two-pane conversation list + chronological message thread with refresh and send form.
+  - `pages/dashboard/NotificationsPage.jsx` (`/dashboard/notifications`): unread indicator, click-to-open navigation, mark all read, and delete.
+  - Updated `DashboardLayout` sidebar with Sessions, Messages, and Notifications (with live unread count), `ExchangesPage` with quick Schedule Session & Message buttons on active exchanges, and `DashboardOverviewPage` with `Upcoming sessions` count and `Recent activity`.
 - Verified backend modules load cleanly and frontend production build (`npm run build`) succeeds.
 
 ## Pending features
 
-- Session scheduling, exchange-related messaging, and Notifications center (Phase 6)
-- Reviews & ratings after completed exchanges, and Admin dashboard (Phase 7)
-- Final UI/UX and accessibility polish (Phase 8)
+- Reviews & ratings after completed exchanges, user-submitted reports, and Admin Dashboard (overview, user management, categories, skill moderation, exchanges, reports, reviews) (Phase 7)
+- Final UI/UX, responsiveness, empty/error states, and accessibility review (Phase 8)
 - Full realistic dummy seeders for users, listings, exchanges, sessions, reviews, notifications, and reports (Phase 9)
 
 ## Known issues
@@ -54,29 +49,29 @@ Next: Phase 6 - Sessions, Messaging and Notifications (not started).
 
 ## Database status
 
-- Schema across 13 migrations (`01-create-cities.js` through `13-create-reports.js`); no schema changes needed in Phase 5.
+- Schema across 13 migrations (`01-create-cities.js` through `13-create-reports.js`); no schema changes needed in Phase 6.
 
 ## Seed data status
 
 - Reference seeders ready (`01-cities-and-localities.js`, `02-skill-categories.js`).
-- Full demo users, listings, exchanges, sessions, reviews, notifications, and reports are scheduled for Phase 9.
+- Full demo dataset scheduled for Phase 9.
 
 ## API integration status
 
-- `/health`, `/auth/*`, `/profiles/*`, `/locations/cities`, `/categories`, `/skills/*`, `/users/members`, `/users/me/matches`, `/exchanges/*` all integrated with React frontend.
+- `/health`, `/auth/*`, `/profiles/*`, `/locations/cities`, `/categories`, `/skills/*`, `/users/members`, `/users/me/matches`, `/exchanges/*`, `/sessions/*`, `/messages/*`, `/notifications/*` all integrated with React frontend.
 
 ## Frontend implementation status
 
-- Public pages, Login/Register, Dashboard Overview, My Profile, My Skills, Exchanges, Account Settings, and Exchange Confirmation Modal: done.
-- Scheduled Sessions, Messages, Notifications, Reviews, Admin Dashboard: planned for Phases 6–7.
+- All public pages and user dashboard pages (Overview, Profile, Skills, Exchanges, Sessions, Messages, Notifications, Account Settings) are implemented except Reviews (Phase 7).
+- Admin Dashboard: planned for Phase 7.
 
 ## Theme implementation status
 
-- All Phase 1–5 pages and modals (including `ExchangeRequestModal` and `ExchangesPage`) use centralized CSS tokens and work in both light and dark modes.
+- All Phase 1–6 pages and components work in both light and dark modes.
 
 ## Next steps
 
-Begin **Phase 6 — Sessions, Messaging and Notifications**:
-1. Implement backend `/api/v1/sessions`, `/api/v1/messages`, and `/api/v1/notifications` routes with participant-only authorization.
-2. Build **Scheduled Sessions**, **Messages**, and **Notifications** sections in the User Dashboard (plus an unread notification indicator in `DashboardLayout` / `Navbar`).
-3. Add direct links from active exchanges to schedule sessions and message the exchange partner.
+Begin **Phase 7 — Reviews and Admin Dashboard**:
+1. Implement backend `/api/v1/reviews`, `/api/v1/reports`, and `/api/v1/admin/*` routes (protected by `authenticate` + `authorize('ADMIN')`).
+2. Add **Reviews and Ratings** to `ExchangesPage` (leave review on completed exchanges), `PublicProfilePage`, and a dedicated `/dashboard/reviews` section, plus a Report action on profiles/skills.
+3. Build `AdminLayout` and the complete **Admin Dashboard** (Overview stats from MySQL, Users, Skill Categories, Skill Listings moderation, Exchanges, Reports, Reviews moderation).
